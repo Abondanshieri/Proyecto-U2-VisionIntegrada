@@ -1,0 +1,10 @@
+[project]
+name = "visionint"
+version = "0.1.0"
+description = "Pipeline de visión artificial integrado: detección, tracking, odometría visual y reconocimiento facial"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
