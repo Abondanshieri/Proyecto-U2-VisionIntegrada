@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Modelos y datos pesados (se descargan con scripts/download_models.py)
+models/*
+!models/README.md
+data/*
+!data/README.md
+runs/
+outputs/
+*.pt
+*.onnx
+*.engine
+*.mp4
+*.avi
+
+# Datos biométricos: NUNCA al repositorio (Ley 29733)
+gallery/
+faces/
+*.npz
+
+# IDE / SO
+.vscode/
+.idea/
+Thumbs.db
+.env
