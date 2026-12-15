@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen · Veedor</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--hondo:#06201e;--vidrio:rgba(7,34,32,.72);--papel:#f4faf8;--tinta:#0e2a2b;--suave:#57706e;--verde:#12a37f;--sol:#ffc65c;--coral:#e5484d;--titulo:"Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{background:var(--hondo);color:#fff;font:400 clamp(14px,1.15vw,22px)/1.4 "DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+h2,button,.marca,.reloj,.cuenta b{font-family:var(--titulo)}
+button{border:0;background:none;color:inherit;font:700 1em var(--titulo);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+
+#escena{position:fixed;inset:0}
+#escena img,#escena svg{position:absolute;inset:0;width:100%;height:100%}
+#escena img{object-fit:contain}
+.esquinas{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:5;vector-effect:non-scaling-stroke}
+.verde{--c:var(--verde)}.rojo{--c:var(--coral)}.ambar{--c:var(--sol)}
+.marco .esquinas{stroke:var(--c)}
+.marco .fondo{fill:var(--c)}
+.marco text{fill:#fff;font-family:var(--titulo);font-weight:700}
+.marco.ambar text{fill:var(--tinta)}
+.marco{cursor:pointer}
+.seguido rect{fill:none;stroke:#dff3ee;stroke-width:1.5;stroke-dasharray:6 6;vector-effect:non-scaling-stroke}
+.seguido text{fill:#dff3ee;font-family:var(--titulo);font-weight:700}
+
+.vidrio{background:var(--vidrio);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.flota{position:fixed;z-index:2}
+.marca{top:1.2vw;left:1.2vw;display:flex;align-items:center;gap:.5em;border-radius:99px;padding:.55em 1.1em;font-weight:800}
+.marca svg{width:1.4em;height:1.4em}
+.reloj{color:var(--sol);font-weight:700}
+.cuentas{top:1.2vw;right:1.2vw;display:flex;border-radius:99px;padding:.25em}
+.cuenta{display:flex;align-items:baseline;gap:.35em;padding:.4em .9em;border-radius:99px;min-height:2.8em;font:400 1em "DM Sans",system-ui,sans-serif}
+.cuenta b{font-size:1.5em;font-weight:800}
+.cuenta i{width:.65em;height:.65em;border-radius:50%;background:var(--c);align-self:center}
+
+.muelle{bottom:1.6vw;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.5em;border-radius:99px;padding:.5em;transition:opacity .4s}
+body.quieto .muelle{opacity:.45}
+.redondo{width:3.6em;height:3.6em;border-radius:50%;display:grid;place-items:center;flex:none}
+.redondo svg{width:1.6em;height:1.6em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.redondo:active{background:rgba(255,255,255,.14)}
+#principal{background:var(--sol);color:var(--tinta);border-radius:99px;height:3.6em;padding:0 2em;font-size:1.1em;min-width:13em;white-space:nowrap}
+#principal.seguro{background:var(--coral);color:#fff}
+#principal:active{transform:scale(.97)}
+
+#aviso{left:50%;top:1.2vw;transform:translateX(-50%);border-radius:99px;padding:.55em 1.2em;white-space:nowrap}
+
+#avisos{right:1.2vw;bottom:1.6vw;display:flex;flex-direction:column;gap:.6em;z-index:3}
+.tarjeta{display:flex;gap:.8em;align-items:center;text-align:left;background:#fff;color:var(--tinta);border-radius:1.1em;padding:.55em 1em .55em .55em;box-shadow:0 8px 30px rgba(0,0,0,.35);font:400 1em "DM Sans",system-ui,sans-serif;animation:entra .35s cubic-bezier(.2,.8,.2,1)}
+.tarjeta img{width:4em;height:4em;object-fit:cover;border-radius:.7em;background:#cfe9e1;flex:none}
+.tarjeta b{display:block;font-family:var(--titulo);color:#b4232a}
+@keyframes entra{from{transform:translateX(40px);opacity:0}}
+
+#cajon{position:fixed;z-index:4;top:0;right:0;bottom:0;width:clamp(320px,34vw,640px);background:var(--papel);color:var(--tinta);display:flex;flex-direction:column;gap:1em;padding:1.2em;border-radius:1.6em 0 0 1.6em;box-shadow:-20px 0 60px rgba(0,0,0,.35);transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s;touch-action:pan-y}
+#cajon.abierto{transform:none;visibility:visible}
+.pestanas{display:flex;gap:.2em;align-items:center}
+.pestanas [role=tab]{padding:.6em .8em;border-radius:99px;color:var(--suave);min-height:3em;white-space:nowrap}
+.pestanas [aria-selected=true]{background:var(--tinta);color:#fff}
+.pestanas .redondo{margin-left:auto;width:3em;height:3em}
+.hoja{flex:1;overflow:auto;display:flex;flex-direction:column;gap:.6em}
+.hoja .tarjeta{box-shadow:0 0 0 2px #f6c3c5 inset;animation:none;min-height:5em;flex:none}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:1em;background:#fff;border-radius:1em;padding:.8em 1em}
+.fila b{font-family:var(--titulo)}
+.fila span{border-radius:99px;padding:.25em .8em;background:var(--c,#dcebe7);color:#fff;font-size:.9em}
+.fila.ambar span{color:var(--tinta)}
+.vacio{color:var(--suave);padding:1em 0}
+.interruptor{display:flex;gap:.8em;align-items:center;min-height:3em;cursor:pointer}
+.interruptor input{width:1.4em;height:1.4em;accent-color:var(--verde)}
+
+.capa{position:fixed;inset:0;background:rgba(3,18,17,.94);display:grid;place-content:center;justify-items:center;gap:1.2em;padding:4vh;text-align:center;z-index:5}
+.capa img{max-width:90vw;max-height:66vh;border-radius:1.4em;background:#fff}
+.capa h2{font-size:2em}
+.capa button{background:var(--sol);color:var(--tinta);border-radius:99px;min-height:3.2em;padding:0 2.4em}
+@media (max-width:900px){.marca span:first-of-type,.cuenta span{display:none}#principal{min-width:0;padding:0 1.2em}#avisos{bottom:7em}#aviso{top:auto;bottom:7em;max-width:92vw;white-space:normal;text-align:center}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="escena">
+  <img src="video" alt="Cámara del aula">
+  <svg id="capa-marcos" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+</div>
+
+<div class="flota marca vidrio">
+  <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 9V7a4 4 0 0 1 4-4h2M19 3h2a4 4 0 0 1 4 4v2M25 19v2a4 4 0 0 1-4 4h-2M9 25H7a4 4 0 0 1-4-4v-2"/><circle cx="14" cy="14" r="4.2" fill="#ffc65c" stroke="none"/></svg>
+  <span>Veedor</span><span class="reloj" id="reloj" hidden></span>
+</div>
+
+<div class="flota cuentas vidrio">
+  <button class="cuenta verde" data-abrir="aula"><i></i><b id="n-verde">0</b><span>en orden</span></button>
+  <button class="cuenta rojo" data-abrir="alertas"><i></i><b id="n-rojo">0</b><span>alertas</span></button>
+  <button class="cuenta ambar" data-abrir="ausentes"><i></i><b id="n-ausentes">0</b><span>ausentes</span></button>
+</div>
+
+<div class="flota vidrio" id="aviso" role="status">Conectando…</div>
+
+<div class="flota muelle vidrio">
+  <button class="redondo" id="ver-qr" aria-label="Código QR de registro"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 19v1M20 14h-1"/></svg></button>
+  <button id="principal">Iniciar examen</button>
+  <button class="redondo" data-abrir="alertas" aria-label="Ver lo anotado"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+  <button class="redondo" id="completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>
+
+<div class="flota" id="avisos" aria-live="polite"></div>
+
+<aside id="cajon" aria-label="Lo anotado">
+  <div class="pestanas" role="tablist">
+    <button role="tab" data-hoja="alertas">Alertas</button>
+    <button role="tab" data-hoja="aula">En el aula</button>
+    <button role="tab" data-hoja="ausentes">Ausentes</button>
+    <button class="redondo" id="cerrar-cajon" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="hoja" id="alertas"></div>
+  <div class="hoja" id="aula"></div>
+  <div class="hoja" id="ausentes"></div>
+  <label class="interruptor"><input type="checkbox" id="seguimiento"> Mostrar el seguimiento de personas</label>
+</aside>
+
+<div class="capa" id="capa-qr" hidden>
+  <h2>Escanea y regístrate</h2>
+  <img id="qr" alt="Código QR de registro">
+  <p id="sin-registro" hidden>El registro no está abierto. Enciende ngrok y vuelve a tocar el botón.</p>
+  <p id="total"></p>
+  <button data-cerrar>Cerrar</button>
+</div>
+<div class="capa" id="capa-evidencia" hidden>
+  <h2 id="motivo"></h2>
+  <img id="evidencia" alt="Imagen del momento de la alerta">
+  <button data-cerrar>Cerrar</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const crear = (etiqueta, clase, texto) => { const e = document.createElement(etiqueta); if (clase) e.className = clase; if (texto) e.textContent = texto; return e; };
+const svg = (etiqueta, datos) => { const e = document.createElementNS("http://www.w3.org/2000/svg", etiqueta); for (const k in datos) e.setAttribute(k, datos[k]); return e; };
+let estado = null, firma = "", vistas = null, seguro = 0, quieto = 0;
+
+/* --- cajón --- */
+function abrir(hoja) {
+  $("cajon").classList.add("abierto");
+  $("avisos").hidden = true;
+  document.querySelectorAll("[data-hoja]").forEach(t => t.setAttribute("aria-selected", t.dataset.hoja === hoja));
+  document.querySelectorAll(".hoja").forEach(h => h.hidden = h.id !== hoja);
+}
+function cerrar() { $("cajon").classList.remove("abierto"); $("avisos").hidden = false; }
+document.querySelectorAll("[data-abrir]").forEach(b => b.onclick = () => abrir(b.dataset.abrir));
+document.querySelectorAll("[data-hoja]").forEach(b => b.onclick = () => abrir(b.dataset.hoja));
+$("cerrar-cajon").onclick = cerrar;
+let desde = null;  /* deslizar hacia la derecha cierra */
+$("cajon").addEventListener("pointerdown", e => desde = e.clientX);
+$("cajon").addEventListener("pointerup", e => { if (desde !== null && e.clientX - desde > 80) cerrar(); desde = null; });
+$("escena").onclick = cerrar;
+
+/* --- botones --- */
+document.querySelectorAll("[data-cerrar]").forEach(b => b.onclick = () => b.parentElement.hidden = true);
+const pantallaCompleta = () => document.documentElement.requestFullscreen?.().catch(() => {});
+$("completa").onclick = () => document.fullscreenElement ? document.exitFullscreen() : pantallaCompleta();
+function rotular() {
+  const b = $("principal");
+  b.classList.toggle("seguro", seguro > 0);
+  b.textContent = seguro ? "Toca otra vez para terminar" : estado?.iniciado ? "Terminar examen" : "Iniciar examen";
+}
+$("principal").onclick = async () => {
+  if (!estado) return;
+  if (estado.iniciado && !seguro) {  /* evita terminar con un toque sin querer */
+    seguro = setTimeout(() => { seguro = 0; rotular(); }, 3000); rotular(); return;
+  }
+  clearTimeout(seguro); seguro = 0;
+  if (!estado.iniciado) { pantallaCompleta(); vistas = 0; $("avisos").replaceChildren(); }
+  await fetch(estado.iniciado ? "api/terminar" : "api/iniciar", {method: "POST"});
+  firma = "";
+};
+$("ver-qr").onclick = () => { $("sin-registro").hidden = true; $("qr").hidden = false; $("qr").src = "api/qr?" + Date.now(); $("capa-qr").hidden = false; };
+$("qr").onerror = () => { $("qr").hidden = true; $("sin-registro").hidden = false; };
+function despertar() { document.body.classList.remove("quieto"); clearTimeout(quieto); quieto = setTimeout(() => document.body.classList.add("quieto"), 5000); }
+addEventListener("pointerdown", despertar); addEventListener("pointermove", despertar); despertar();
+
+/* --- pintar --- */
+function tarjeta(a) {
+  const b = crear("button", "tarjeta"), img = crear("img"), t = crear("div");
+  img.src = "api/evidencia/" + a.n; img.alt = "";
+  t.append(crear("b", "", a.motivo), crear("span", "", (a.codigo || "Sin código") + ", " + a.hora));
+  b.append(img, t);
+  b.onclick = () => { $("motivo").textContent = a.motivo + " · " + a.hora; $("evidencia").src = "api/evidencia/" + a.n; $("capa-evidencia").hidden = false; };
+  return b;
+}
+
+function marcos(e) {
+  const lienzo = $("capa-marcos");
+  if (!e.tamano) return lienzo.replaceChildren();
+  lienzo.setAttribute("viewBox", `0 0 ${e.tamano[0]} ${e.tamano[1]}`);
+  const k = e.tamano[0] / 1280, dibujos = [];
+  const esquinas = (x, y, w, h) => { const l = Math.min(w, h) * .28;
+    return `M${x} ${y+l}V${y}H${x+l} M${x+w-l} ${y}H${x+w}V${y+l} M${x+w} ${y+h-l}V${y+h}H${x+w-l} M${x+l} ${y+h}H${x}V${y+h-l}`; };
+  const marco = (caja, color, texto, hoja) => {
+    const [x, y, w, h] = caja, g = svg("g", {class: "marco " + color});
+    g.append(svg("path", {class: "esquinas", d: esquinas(x, y, w, h)}));
+    const t = svg("text", {x: x + w / 2, y: y - 13 * k, "text-anchor": "middle", "font-size": 18 * k});
+    t.textContent = texto;
+    const ancho = (texto.length * 11 + 22) * k;
+    g.append(svg("rect", {class: "fondo", x: x + w / 2 - ancho / 2, y: y - 34 * k, width: ancho, height: 30 * k, rx: 15 * k}), t);
+    g.onclick = ev => { ev.stopPropagation(); abrir(hoja); };
+    return g;
+  };
+  if ($("seguimiento").checked) for (const p of e.personas) {
+    const [x, y, w, h] = p.caja, g = svg("g", {class: "seguido"}), t = svg("text", {x: x + 8, y: y + 22 * k, "font-size": 16 * k});
+    t.textContent = "Persona " + p.id;
+    g.append(svg("rect", {x, y, width: w, height: h, rx: 12 * k}), t);
+    dibujos.push(g);
+  }
+  for (const l of e.lugares) dibujos.push(marco(l.caja, l.estado, l.codigo || "?", "aula"));
+  for (const c of e.celulares) dibujos.push(marco(c, "rojo", "Celular", "alertas"));
+  lienzo.replaceChildren(...dibujos);
+}
+
+function pintar(e) {
+  estado = e;
+  marcos(e);
+  if (!seguro) rotular();
+  $("reloj").hidden = !e.iniciado;
+  $("reloj").textContent = new Date(e.segundos * 1000).toISOString().slice(e.segundos >= 3600 ? 11 : 14, 19);
+  const aviso = e.error || (e.iniciado ? "" : e.inscritos ? "Ubíquense y toca Iniciar examen" : "Aún no hay inscritos: toca el código QR");
+  $("aviso").textContent = aviso; $("aviso").hidden = !aviso;
+  $("n-verde").textContent = e.lugares.filter(l => l.estado === "verde").length;
+  $("n-rojo").textContent = e.alertas.length;
+  $("n-ausentes").textContent = e.iniciado ? e.ausentes.length : 0;
+  $("total").textContent = e.inscritos + (e.inscritos === 1 ? " inscrito" : " inscritos");
+
+  /* las alertas nuevas asoman aunque el cajón esté cerrado */
+  const ultima = e.alertas[0]?.n || 0;
+  if (vistas === null) vistas = ultima;
+  for (const a of e.alertas.filter(a => a.n > vistas).reverse()) {
+    const t = tarjeta(a);
+    $("avisos").append(t);
+    while ($("avisos").children.length > 2) $("avisos").firstChild.remove();
+    setTimeout(() => t.remove(), 7000);
+  }
+  vistas = ultima;
+
+  /* las listas se redibujan solo si cambiaron, para no perder el toque del dedo */
+  const nueva = JSON.stringify([e.iniciado, e.lugares.map(l => [l.n, l.codigo, l.estado, l.motivo]), e.alertas, e.ausentes]);
+  if (nueva === firma) return;
+  firma = nueva;
+  const vacio = texto => crear("p", "vacio", texto);
+  $("alertas").replaceChildren(...e.alertas.map(tarjeta));
+  if (!e.alertas.length) $("alertas").append(vacio(e.iniciado ? "Sin novedades." : "Las alertas aparecen al iniciar el examen."));
+  $("aula").replaceChildren(...e.lugares.map(l => {
+    const f = crear("div", "fila " + l.estado);
+    f.append(crear("b", "", l.codigo || "Sin código"), crear("span", "", l.motivo || "En orden"));
+    return f;
+  }));
+  if (!e.lugares.length) $("aula").append(vacio("Todavía no veo a nadie."));
+  $("ausentes").replaceChildren(...(e.iniciado ? e.ausentes : []).map(c => { const f = crear("div", "fila"); f.append(crear("b", "", c)); return f; }));
+  if (!$("ausentes").children.length) $("ausentes").append(vacio(e.iniciado ? "Nadie falta." : "Se calculan al iniciar el examen."));
+}
+
+async function actualizar() {
+  try { pintar(await (await fetch("api/estado")).json()); }
+  catch (err) { $("aviso").textContent = "Sin conexión con el programa"; $("aviso").hidden = false; }
+  setTimeout(actualizar, 350);
+}
+abrir("alertas"); cerrar();
+actualizar();
+</script>
+</body>
+</html>
