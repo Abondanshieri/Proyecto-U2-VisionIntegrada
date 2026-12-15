@@ -8,7 +8,7 @@ import cv2
 
 from visionint.capture import VideoSource
 from visionint.config import Config
-from visionint.face import FaceEngine, Gallery
+from visionint.face import FaceEngine, Gallery, plantillas
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", required=True)
@@ -35,7 +35,8 @@ with VideoSource(a.source, cfg.width, cfg.height) as src:
         cv2.imshow("Enrolamiento", view)
         k = cv2.waitKey(1) & 0xFF
         if k == ord("c") and len(faces) == 1:
-            gallery.add(a.name, engine.embed(frame, faces[0]))
+            for v in plantillas(engine, frame, faces[0]):
+                gallery.add(a.name, v)
             taken += 1
         elif k == ord("s") and taken:
             gallery.save(cfg.gallery_path)

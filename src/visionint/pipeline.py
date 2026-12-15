@@ -50,6 +50,8 @@ class Pipeline:
         with self.timer.measure("detect+track"):
             res.tracks = self.detector.update(frame)
         if self.faces is not None:
+            if self.frame_idx % 30 == 0:  # registros nuevos desde el celular
+                self.gallery.reload_if_changed(self.cfg.gallery_path)
             with self.timer.measure("face"):
                 res.identities = self.faces.update(frame, res.tracks, self.frame_idx)
         if self.vo is not None:

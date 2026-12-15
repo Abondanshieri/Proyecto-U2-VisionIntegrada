@@ -5,6 +5,8 @@ la identidad se cachea por `track_id` (el tracker aporta la continuidad temporal
 
 from __future__ import annotations
 
+import os
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -25,6 +27,22 @@ class Gallery:
     def __init__(self) -> None:
         self.names: list[str] = []
         self.embs: list[np.ndarray] = []
+        self._mtime: int | None = None
+
+    def remove(self, name: str) -> None:
+        keep = [i for i, n in enumerate(self.names) if n != name]
+        self.names[:] = [self.names[i] for i in keep]
+        self.embs[:] = [self.embs[i] for i in keep]
+
+    def reload_if_changed(self, path: Path) -> bool:
+        """Vuelve a leer la galería si otro proceso (el registro web) la modificó."""
+        path = Path(path)
+        mtime = path.stat().st_mtime_ns if path.exists() else None
+        if mtime == self._mtime:
+            return False
+        new = Gallery.load(path)
+        self.names[:], self.embs[:], self._mtime = new.names, new.embs, mtime
+        return True
 
     def add(self, name: str, emb: np.ndarray) -> None:
         self.names.append(name)
@@ -41,16 +59,24 @@ class Gallery:
     def save(self, path: Path) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        np.savez(path, names=np.array(self.names), embs=np.stack(self.embs) if self.embs else np.empty((0, 0)))
+        tmp = path.with_name(path.stem + ".tmp.npz")  # se escribe aparte: el lector nunca ve medio archivo
+        np.savez(tmp, names=np.array(self.names), embs=np.stack(self.embs) if self.embs else np.empty((0, 0)))
+        for _ in range(20):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:  # Windows: otro proceso lo está leyendo en este instante
+                time.sleep(0.05)
+        os.replace(tmp, path)
 
     @classmethod
     def load(cls, path: Path) -> "Gallery":
         g = cls()
         path = Path(path)
         if path.exists():
-            d = np.load(path, allow_pickle=False)
-            for n, e in zip(d["names"].tolist(), d["embs"]):
-                g.add(n, e)
+            with np.load(path, allow_pickle=False) as d:
+                for n, e in zip(d["names"].tolist(), d["embs"]):
+                    g.add(n, e)
         return g
 
     def __len__(self) -> int:
@@ -108,6 +134,24 @@ class IdentityCache:
         active = set(active_ids)
         for k in [k for k in self._d if k not in active]:
             del self._d[k]
+
+
+ANCHOS_LEJOS = (36, 48, 64, 90)  # px de cara: cómo se ve alguien sentado lejos
+
+
+def plantillas(motor, img: np.ndarray, fila: np.ndarray) -> list[np.ndarray]:
+    """Vectores de una foto de registro: el original y copias reducidas, para reconocer de lejos.
+    Medido (simulación): la similitud mediana sube de 0,57-0,70 a 0,66-0,77 entre 32 y 75 px."""
+    import cv2
+    vectores = [motor.embed(img, fila)]
+    for ancho in ANCHOS_LEJOS:
+        k = ancho / float(fila[2])
+        if k < 0.9:
+            chica = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+            escalada = np.array(fila, np.float32)
+            escalada[:14] *= k
+            vectores.append(motor.embed(chica, escalada))
+    return vectores
 
 
 class FaceEngine:

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regístrate · Veedor</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100dvh;background:#0b3d3a;color:#fff;font:500 2.6vmin/1.5 "DM Sans",system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7vmin;padding:5vmin}
+h1{font:800 8vmin/1.05 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.03em;max-width:9em}
+p{color:#b9dad3;margin-top:2vmin;max-width:24em}
+.total{margin-top:6vmin;display:flex;align-items:baseline;gap:2vmin}
+#total{font:800 13vmin/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#ffc65c;font-variant-numeric:tabular-nums}
+.codigo{background:#fff;border-radius:5vmin;padding:2.5vmin;box-shadow:0 3vmin 8vmin rgba(0,0,0,.3)}
+.codigo img{display:block;width:62vmin;height:62vmin;image-rendering:pixelated}
+.url{color:#0e2a2b;text-align:center;font-size:2vmin;overflow-wrap:anywhere;max-width:62vmin}
+</style>
+</head>
+<body>
+<div>
+  <h1>Tu rostro es tu carnet</h1>
+  <p>Escanea, escribe tu código de matrícula y mira a la cámara.</p>
+  <div class="total"><span id="total">0</span><span id="palabra">inscritos</span></div>
+</div>
+<div class="codigo">
+  <img alt="Código QR para registrarse" src="data:image/png;base64,{{PNG}}">
+  <div class="url">{{URL}}</div>
+</div>
+<script>
+async function contar() {
+  try {
+    const r = await fetch("api/total", {headers: {"ngrok-skip-browser-warning": "1"}});
+    const {total} = await r.json();
+    document.getElementById("total").textContent = total;
+    document.getElementById("palabra").textContent = total === 1 ? "inscrito" : "inscritos";
+  } catch (e) {}
+  setTimeout(contar, 3000);
+}
+contar();
+</script>
+</body>
+</html>

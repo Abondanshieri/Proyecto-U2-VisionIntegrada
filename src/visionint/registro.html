@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d3a">
+<title>Registro de examen · Veedor</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--petroleo:#0b3d3a;--tinta:#0e2a2b;--papel:#f4faf8;--menta:#cfe9e1;--verde:#12a37f;--sol:#ffc65c;--coral:#c9303c;--gris:#57706e;
+  --titulo:"Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100dvh;background:var(--petroleo);color:var(--tinta);font:400 16px/1.5 "DM Sans",system-ui,sans-serif;display:flex;justify-content:center;align-items:center}
+[hidden]{display:none!important}
+.app{width:100%;max-width:440px;min-height:100dvh;display:flex;flex-direction:column;background:var(--papel);overflow:hidden}
+@media (min-width:600px){.app{min-height:min(860px,94dvh);border-radius:36px;box-shadow:0 30px 80px rgba(0,0,0,.35)}}
+.pantalla{flex:1;display:flex;flex-direction:column}
+h1,h2,.fase,button,.boton{font-family:var(--titulo)}
+.marca{display:flex;align-items:center;gap:9px;font:800 18px var(--titulo);letter-spacing:-.01em}
+.marca svg{width:28px;height:28px}
+
+/* Inicio */
+#inicio{background:var(--petroleo);color:#fff}
+.portada{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px 24px 26px;text-align:center}
+.portada .marca{align-self:flex-start}
+.emblema{width:clamp(130px,26dvh,210px);aspect-ratio:3/4;margin:auto 0 0}
+.emblema .raya{stroke:var(--sol);animation:barrido 2.8s ease-in-out infinite alternate}
+@keyframes barrido{from{transform:translateY(-52px)}to{transform:translateY(62px)}}
+h1{font-size:clamp(28px,8.4vw,36px);font-weight:800;line-height:1.08;letter-spacing:-.025em;text-wrap:balance;margin-bottom:auto}
+h1 small{display:block;margin-top:10px;font:400 16px/1.45 "DM Sans",system-ui,sans-serif;letter-spacing:0;color:#b9dad3}
+form{background:var(--papel);color:var(--tinta);border-radius:32px 32px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.campo{width:100%;min-width:0;height:58px;padding:0 20px;border-radius:18px;border:2px solid var(--menta);background:#fff;color:var(--tinta);font:500 17px "DM Sans",system-ui,sans-serif}
+.campo:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 4px rgba(18,163,127,.18)}
+.acepto{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--gris);min-height:44px;cursor:pointer}
+.acepto input{width:24px;height:24px;flex:none;accent-color:var(--petroleo)}
+button,.boton{height:58px;width:100%;border:0;border-radius:18px;background:var(--petroleo);color:#fff;font-weight:700;font-size:17px;cursor:pointer;display:grid;place-items:center;transition:transform .12s,background .2s}
+button:active,.boton:active{transform:scale(.98)}
+button:disabled{background:var(--menta);color:#6f8d88;cursor:default}
+button:focus-visible,.boton:focus-within,.acepto input:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
+
+/* Cámara: fondo claro, la pantalla ayuda a iluminar el rostro */
+#camara{background:#fff;align-items:center;text-align:center;padding:20px 18px calc(20px + env(safe-area-inset-bottom));gap:6px}
+#camara .marca{align-self:flex-start;color:var(--petroleo)}
+.fase{font-size:clamp(24px,7vw,30px);font-weight:800;line-height:1.15;letter-spacing:-.02em;margin-top:14px;text-wrap:balance}
+#ayuda{min-height:26px;color:var(--gris);font-weight:500}
+#ayuda.ojo{color:var(--coral)}
+.visor{position:relative;width:min(100%,calc(62dvh * .75));aspect-ratio:3/4;margin:auto 0}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);clip-path:ellipse(38% 38% at 50% 50%);background:var(--menta)}
+.anillo{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.anillo line{stroke:var(--menta);stroke-width:4;stroke-linecap:round;transition:stroke .3s}
+.anillo line.hecho{stroke:var(--verde)}
+.visor.bien .anillo line:not(.hecho){stroke:#8fd4c0}
+#sin-camara{justify-content:center;gap:18px;padding:30px 24px;text-align:center}
+#sin-camara h2{font-size:26px;line-height:1.15}
+
+/* Carnet */
+#listo{background:var(--petroleo);color:#fff;align-items:center;justify-content:center;gap:22px;padding:30px 24px;text-align:center}
+.sello{width:86px;height:86px}
+.sello path{stroke-dasharray:60;stroke-dashoffset:60;animation:trazo .5s .25s ease-out forwards}
+@keyframes trazo{to{stroke-dashoffset:0}}
+#listo h2{font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.carnet{width:100%;background:var(--papel);color:var(--tinta);border-radius:26px;padding:18px;display:flex;gap:16px;align-items:center;text-align:left;animation:sube .5s .35s ease-out both}
+@keyframes sube{from{opacity:0;transform:translateY(24px)}}
+.carnet img{width:84px;height:104px;object-fit:cover;border-radius:18px;transform:scaleX(-1);background:var(--menta);flex:none}
+.carnet b{display:block;font:800 20px/1.2 var(--titulo);overflow-wrap:anywhere}
+.carnet span{display:block;color:var(--gris);font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}
+.carnet em{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;background:var(--verde);color:#fff;font:700 13px var(--titulo);font-style:normal}
+#listo p{color:#b9dad3}
+.error{color:var(--coral);font-weight:500;text-align:center;font-size:15px}
+.error:empty{display:none}
+@media (max-height:700px){.portada{gap:8px;padding:16px 22px}.emblema{width:96px}h1{font-size:26px}h1 small{font-size:14px;margin-top:6px}form{gap:10px;padding:16px 20px}.campo,button,.boton{height:52px}.acepto{font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.sello path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+    <path d="M3 9V7a4 4 0 0 1 4-4h2M19 3h2a4 4 0 0 1 4 4v2M25 19v2a4 4 0 0 1-4 4h-2M9 25H7a4 4 0 0 1-4-4v-2"/>
+    <circle cx="14" cy="14" r="4.2" fill="#ffc65c" stroke="none"/>
+  </symbol>
+</svg>
+
+<main class="app">
+  <section class="pantalla" id="inicio">
+    <div class="portada">
+      <div class="marca"><svg><use href="#logo"/></svg>Veedor</div>
+      <svg class="emblema" viewBox="0 0 150 200" fill="none" stroke-linecap="round" aria-hidden="true">
+        <ellipse cx="75" cy="100" rx="64" ry="88" stroke="#2f7a70" stroke-width="9" stroke-dasharray="2.5 6.5" stroke-linecap="butt"/>
+        <g stroke="#cfe9e1" stroke-width="3.5">
+          <path d="M45 92c0-26 12-40 30-40s30 14 30 40c0 30-14 52-30 52S45 122 45 92Z"/>
+          <path d="M57 92h8M85 92h8M75 94v18l-6 2M64 126c7 5 15 5 22 0"/>
+        </g>
+        <path class="raya" d="M26 100h98" stroke-width="3"/>
+      </svg>
+      <h1>Tu rostro es tu carnet<small>Tu código, una mirada a la cámara y quedas inscrito.</small></h1>
+    </div>
+    <form id="datos">
+      <input class="campo" id="codigo" inputmode="numeric" pattern="[0-9]*" placeholder="Código de matrícula (6 números)" aria-label="Código de matrícula" maxlength="6" autocomplete="off" enterkeyhint="go">
+      <label class="acepto"><input id="acepto" type="checkbox"><span>Acepto que usen mi rostro solo en esta demostración. Se borra al terminar el curso.</span></label>
+      <button id="abrir" disabled>Abrir cámara</button>
+    </form>
+  </section>
+
+  <section class="pantalla" id="camara" hidden>
+    <div class="marca"><svg><use href="#logo"/></svg>Veedor</div>
+    <h2 class="fase" id="guia" aria-live="polite">Mira a la cámara</h2>
+    <div id="ayuda" aria-live="polite">Pon tu cara dentro del óvalo</div>
+    <div class="visor" id="visor">
+      <video id="video" playsinline muted></video>
+      <svg class="anillo" id="anillo" viewBox="0 0 300 400" aria-hidden="true"></svg>
+    </div>
+    <p class="error" id="error-camara" role="alert"></p>
+  </section>
+
+  <section class="pantalla" id="sin-camara" hidden>
+    <h2>Toma una foto de frente</h2>
+    <p>La cámara no se abrió aquí. Puedes usar la cámara de tu celular.</p>
+    <label class="boton">Tomar foto<input id="archivo" type="file" accept="image/*" capture="user" hidden></label>
+    <p class="error" id="error-foto" role="alert"></p>
+  </section>
+
+  <section class="pantalla" id="listo" hidden>
+    <svg class="sello" viewBox="0 0 86 86" fill="none" aria-hidden="true">
+      <circle cx="43" cy="43" r="43" fill="#12a37f"/>
+      <path d="m25 44 12 12 24-25" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2>Ya estás inscrito</h2>
+    <div class="carnet">
+      <img id="retrato" alt="Tu foto">
+      <div><b id="quien"></b><span id="cuando"></span><em>Verificado</em></div>
+    </div>
+    <p>Puedes cerrar esta página.</p>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const TICS = 72;
+let flujo = null, fotos = [];
+
+const anillo = [];
+for (let i = 0; i < TICS; i++) {
+  const a = (i / TICS - .25) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a);
+  const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  l.setAttribute("x1", 150 + 123 * c); l.setAttribute("y1", 200 + 161 * s);
+  l.setAttribute("x2", 150 + 136 * c); l.setAttribute("y2", 200 + 174 * s);
+  l.style.transitionDelay = i * 5 + "ms";
+  $("anillo").appendChild(l); anillo.push(l);
+}
+const llenar = si => anillo.forEach(l => l.classList.toggle("hecho", si));
+const pausa = ms => new Promise(ok => setTimeout(ok, ms));
+
+const mostrar = id => ["inicio", "camara", "sin-camara", "listo"].forEach(s => $(s).hidden = s !== id);
+const revisar = () => $("abrir").disabled = !($("codigo").value.length === 6 && $("acepto").checked);
+$("codigo").oninput = () => { $("codigo").value = $("codigo").value.replace(/\D/g, ""); revisar(); };
+$("acepto").onchange = revisar;
+
+async function enviar(ruta, cuerpo) {
+  const r = await fetch(ruta, {method: "POST",
+    headers: {"Content-Type": "application/json", "ngrok-skip-browser-warning": "1"},
+    body: JSON.stringify(cuerpo)});
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof datos.detail === "string" ? datos.detail : "No se pudo enviar");
+  return datos;
+}
+
+/* Recorta a 3:4, igual que el visor, para que el óvalo coincida. */
+function recortar(origen, ancho, alto) {
+  const lienzo = document.createElement("canvas");
+  lienzo.width = 480; lienzo.height = 640;
+  let w = ancho, h = ancho * 4 / 3;
+  if (h > alto) { h = alto; w = alto * 3 / 4; }
+  lienzo.getContext("2d").drawImage(origen, (ancho - w) / 2, (alto - h) / 2, w, h, 0, 0, 480, 640);
+  return lienzo.toDataURL("image/jpeg", 0.85);
+}
+
+async function registrar() {
+  const datos = await enviar("api/registrar", {codigo: $("codigo").value, acepto: $("acepto").checked, fotos});
+  if (flujo) flujo.getTracks().forEach(t => t.stop());
+  flujo = null;
+  $("retrato").src = fotos[0];           // solo en este celular; el servidor no guarda fotos
+  $("quien").textContent = datos.codigo;
+  $("cuando").textContent = "Inscrito a las " + new Date().toLocaleTimeString("es-PE", {hour: "2-digit", minute: "2-digit"});
+  mostrar("listo");
+}
+
+/* Una sola mirada: con la primera imagen buena se toman dos más y se envían juntas. */
+async function capturar() {
+  if (!flujo) return;
+  const video = $("video");
+  const tomar = () => recortar(video, video.videoWidth, video.videoHeight);
+  let espera = 250;
+  try {
+    if (video.videoWidth) {
+      const foto = tomar();
+      const r = await enviar("api/validar", {foto});
+      $("visor").classList.toggle("bien", r.ok);
+      $("ayuda").classList.toggle("ojo", !r.ok);
+      $("ayuda").textContent = r.ok ? "Listo" : r.ayuda;
+      $("error-camara").textContent = "";
+      if (r.ok) {
+        llenar(true);
+        if (navigator.vibrate) navigator.vibrate(40);
+        fotos = [foto];
+        for (let i = 0; i < 2; i++) { await pausa(150); fotos.push(tomar()); }
+        $("guia").textContent = "Guardando…";
+        return await registrar();
+      }
+    }
+  } catch (e) {
+    llenar(false);
+    $("guia").textContent = "Mira a la cámara";
+    $("error-camara").textContent = e.message;
+    espera = 1500;
+  }
+  setTimeout(capturar, espera);
+}
+
+$("datos").onsubmit = async e => {
+  e.preventDefault();
+  if ($("abrir").disabled) return;
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({video: {facingMode: "user", width: {ideal: 960}}, audio: false});
+    mostrar("camara");
+    $("video").srcObject = flujo;
+    await $("video").play();
+    capturar();
+  } catch (err) {
+    mostrar("sin-camara");
+  }
+};
+
+$("archivo").onchange = async e => {
+  const archivo = e.target.files[0];
+  if (!archivo) return;
+  $("error-foto").textContent = "";
+  try {
+    const img = await createImageBitmap(archivo);
+    fotos = [recortar(img, img.width, img.height)];
+    await registrar();
+  } catch (err) {
+    $("error-foto").textContent = err.message;
+  }
+  e.target.value = "";
+};
+</script>
+</body>
+</html>
