@@ -28,7 +28,6 @@ REFS = {
  "ley": "Congreso de la República del Perú (2011). *Ley N.º 29733, Ley de Protección de Datos Personales*, y su reglamento, aprobado por el Decreto Supremo N.º 016-2024-JUS.",
  "prensa": "Notas de prensa consultadas: El Popular (2022), suplantadores en la UNMSM; La República (2025), suplantación en la UNSA de Arequipa; Correo (Ica), postulantes con celulares; La República (2026), cámaras en el examen de la UNI.",
  "precios": "Precios de referencia consultados en tiendas peruanas en línea (2026): Panacompu (panacompu.com/peru) y Arteus (arteus.pe), cámaras Hikvision; Falabella Perú, switch TP-Link LS105GP; Mercado Libre Perú, mini PC Geekom A8.",
- "curso": "Universidad Nacional del Altiplano de Puno (2026). *Indicaciones del proyecto de la segunda unidad*. Curso de Visión Artificial, Escuela Profesional de Ingeniería de Sistemas.",
 }
 
 # ------------------------------------------------------------------ estado de cada pasada de construcción
@@ -190,8 +189,8 @@ def contenido():
 
     add(H1("1. Resumen", "resumen"))
     add(P("Este informe presenta **Veedor**, un programa de visión artificial que ayuda a vigilar los exámenes presenciales de una universidad mientras ocurren. Hoy el control se concentra en la puerta: se revisa el documento, se pasa el detector de metales y se retira el celular. Después, durante horas, nadie vuelve a comprobar que cada persona sigue siendo quien dice ser ni que no haya sacado un aparato. Y revisar asiento por asiento no es posible cuando hay cientos de postulantes."))
-    add(P("Veedor reúne las cuatro técnicas de la unidad en un solo programa. La **detección de objetos** encuentra personas, celulares, laptops y audífonos. El **seguimiento** mantiene la identidad de cada persona y de cada objeto de un cuadro al siguiente. El **reconocimiento facial** reconoce a cada alumno inscrito y deja fijo quién ocupa cada asiento. La **odometría visual**, junto con los sensores de un celular, registra el recorrido del vigilante que comprueba de cerca cada aviso."))
-    add(P("Está pensado para **aulas universitarias** y para **espacios abiertos grandes**, como explanadas o campos deportivos donde se rinden exámenes masivos. El programa funciona en una laptop sin tarjeta de video, con una cámara fija en 4K y una pantalla, y se demostró en vivo en la exposición del curso. Las mediciones son preliminares y se hicieron con pocas personas. El análisis de factibilidad concluye que el sistema es viable técnica y operativamente, y que el hardware cuesta unos S/. 1 062 por aula si se aprovechan la computadora y la pantalla que ya existen. La licencia comercial del detector de objetos queda por cotizar."))
+    add(P("Veedor reúne las cuatro técnicas de visión artificial en un solo programa. La **detección de objetos** encuentra personas, celulares, laptops y audífonos. El **seguimiento** mantiene la identidad de cada persona y de cada objeto de un cuadro al siguiente. El **reconocimiento facial** reconoce a cada alumno inscrito y deja fijo quién ocupa cada asiento. La **odometría visual**, junto con los sensores de un celular, registra el recorrido del vigilante que comprueba de cerca cada aviso."))
+    add(P("Está pensado para **aulas universitarias** y para **espacios abiertos grandes**, como explanadas o campos deportivos donde se rinden exámenes masivos. El programa funciona en una laptop sin tarjeta de video, con una cámara fija en 4K y una pantalla, y se demostró en vivo en la exposición. Las mediciones son preliminares y se hicieron con pocas personas. El análisis de factibilidad concluye que el sistema es viable técnica y operativamente, y que el hardware cuesta unos S/. 1 062 por aula si se aprovechan la computadora y la pantalla que ya existen. La licencia comercial del detector de objetos queda por cotizar."))
     add('<p class="clave"><b>Palabras clave:</b> visión artificial, reconocimiento facial, detección de objetos, seguimiento, odometría visual, control de exámenes.</p>')
 
     add(H1("2. Introducción", "intro"))
@@ -218,7 +217,7 @@ def contenido():
     add(P("Veedor **avisa y ayuda a comprobar; no sanciona**. Se probó con los integrantes del equipo y con compañeros presentes en el aula, no con un salón completo de postulantes ni al aire libre. No se reentrenó ningún modelo con fotos propias: se usaron modelos ya entrenados y se midieron con datos del equipo. Los audífonos y las señales de conducta están implementados, pero no se validaron con suficientes personas."))
 
     add(H1("3. Hitos del proyecto", "hitos"))
-    add(P("La {t:hitostabla} resume cada hito que pide el curso [@curso]: qué pregunta responde, cómo lo responde Veedor y en qué estado quedó. Se marcó con honestidad lo que quedó incompleto; los detalles están en las secciones indicadas."))
+    add(P("La {t:hitostabla} resume los hitos del proyecto: qué pregunta responde cada uno, cómo lo responde Veedor y en qué estado quedó. Los detalles están en las secciones indicadas."))
     add(T(["Hito", "Pregunta que responde", "Cómo lo responde Veedor", "Estado"], [
         ["Detección de objetos", "¿Qué objetos hay en el entorno?", "Encuentra personas, celulares y laptops (YOLO11) y audífonos y tabletas (YOLOv8 Open Images), en la imagen completa y en recortes. Con un celular a 1 m lo detecta en 74 % de los cuadros, y en 86 % con la segunda mirada.", "[[par:Parcial]]"],
         ["Seguimiento", "¿Qué personas y objetos sigue?", "ByteTrack asigna un número a cada persona y objeto y lo mantiene entre cuadros. Cada asiento conserva su titular y avisa si alguien se mueve o llega tarde.", "[[ok:Cumplido]]"],
@@ -244,7 +243,7 @@ def contenido():
     add(P("El programa se organiza en hilos independientes que comparten el último cuadro de video ({f:arq}). Un hilo lee la cámara, otro busca y reconoce rostros, otro detecta y sigue objetos, y otro hace una **segunda mirada** en recortes alrededor de cada rostro, donde un celular lejano se ve más grande. Un motor de reglas, que no depende de la cámara ni de los modelos, recibe esos resultados y decide las alertas."))
     add(P("La ronda se conecta con el programa por una sola conexión WebSocket que viaja por un túnel público (ngrok). Se eligió una sola conexión porque el plan gratuito del túnel limita las peticiones mensuales."))
     add(F(fig_arq(), "Arquitectura de Veedor. Las flechas indican el sentido de los datos.", "arq", "96%"))
-    add(T(["Técnica del curso", "Qué resuelve en Veedor", "Herramienta"], [
+    add(T(["Técnica", "Qué resuelve en Veedor", "Herramienta"], [
         ["Detección de objetos", "Encuentra personas, celulares, laptops, audífonos y tabletas.", "YOLO11 «nano» [@yolo] y YOLOv8 «nano» con Open Images [@oiv]"],
         ["Seguimiento", "Mantiene la identidad de cada persona y objeto entre cuadros.", "ByteTrack [@bytetrack]"],
         ["Reconocimiento facial", "Dice quién es cada rostro y fija el titular de cada asiento.", "YuNet [@yunet] para detectar y SFace [@sface] para la huella de 128 números"],
@@ -261,7 +260,7 @@ def contenido():
     ], [20, 31, 33, 16], "Modelos utilizados (tamaños en formato ONNX).", "modelos"))
     add(P("**Datos propios.** El conjunto de datos propio son las huellas de los alumnos inscritos y las mediciones hechas en el aula. En la inscripción se toman cinco imágenes de frente y tres de cada lado. El servidor se queda con las tres más nítidas de frente y las dos más nítidas de cada lado. De cada toma se calculan cinco huellas: la original y cuatro copias reducidas a rostros de 36, 48, 64 y 90 píxeles, para poder reconocer a distancia. Cada persona queda con 35 huellas."))
     add(P("**Procesamiento de imágenes.** En el examen, cada asiento promedia sus cinco mejores tomas según la nitidez, medida con la varianza del laplaciano. Una toma muy borrosa no puede acusar a nadie. A los rostros menores de 56 píxeles se les amplía el recorte al doble con interpolación Lanczos antes de reconocerlos. Una huella se acepta si su parecido con el inscrito supera 0,363, el umbral recomendado para SFace, y además supera en al menos 0,08 al segundo candidato."))
-    add(CAJA("Limitación declarada.", "No se reentrenó ni se ajustó ningún modelo con fotos propias del aula. El umbral de reconocimiento se calibró con cuatro personas; ampliar esa calibración es un trabajo pendiente ({s:propuestas}).", "warn"))
+    add(CAJA("Limitación.", "No se reentrenó ni se ajustó ningún modelo con fotos propias del aula. El umbral de reconocimiento se calibró con cuatro personas; ampliar esa calibración es un trabajo pendiente ({s:propuestas}).", "warn"))
 
     add(H2("4.4 Reglas del examen y verificación", "reglas"))
     add(P("Los asientos no están predefinidos: cada rostro visto crea un lugar y, al iniciar el examen, se fija su titular. Las alertas son **rojas** cuando acusan un hecho concreto y **ámbar** cuando solo son una señal para que alguien vaya a mirar."))
