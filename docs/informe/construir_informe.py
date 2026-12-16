@@ -242,7 +242,7 @@ add(P("**Modelo de negocio propuesto.** Instalación inicial más suscripción a
 add(CAJA("Licencia.", "Los modelos de rostros (YuNet y SFace) son de código abierto. YOLO se distribuye bajo AGPL-3.0: para ofrecer Veedor como producto cerrado hace falta una licencia empresarial de Ultralytics, o reemplazar el detector por uno de licencia permisiva. Es el principal punto pendiente de la factibilidad económica y legal.", NARANJA))
 
 add(H1("7. Video comercial y código fuente"))
-add(P("El video comercial dura 37 segundos, está en formato 1920×1080 a 30 cuadros por segundo y tiene narración con voz sintética neuronal y música de acompañamiento. Cuenta el problema (el control se hace una vez, en la puerta), por qué revisar asiento por asiento sería eterno, y cómo Veedor lo hace por cámaras en el techo y por zonas. Se trata de una **animación ilustrativa del concepto**, no de una grabación del programa; el funcionamiento real se mostró en vivo en la exposición."))
+add(P("El video comercial dura 37 segundos; el original está en 1920×1080 a 30 cuadros por segundo y la copia enlazada, más liviana, en 1280×720. Tiene narración con voz sintética neuronal y música de acompañamiento. Cuenta el problema (el control se hace una vez, en la puerta), por qué revisar asiento por asiento sería eterno, y cómo Veedor lo hace por cámaras en el techo y por zonas. Se trata de una **animación ilustrativa del concepto**, no de una grabación del programa; el funcionamiento real se mostró en vivo en la exposición."))
 add(T(["Entregable", "Enlace"], [
     ["Video comercial", a.video or '<span class="pend">Enlace por completar antes de entregar</span>'],
     ["Código fuente", a.codigo],
