@@ -438,26 +438,26 @@ def caratula():
     enl = lambda u: f'<a href="{u}">{u}</a>' if u.startswith("http") else u
     return f'''
 <section class="caratula">
-  <div class="banda">
-    <div class="uni">UNIVERSIDAD NACIONAL DEL ALTIPLANO DE PUNO</div>
-    <div class="fac">Facultad de Ingeniería Mecánica Eléctrica, Electrónica y Sistemas</div>
-    <div class="esc">Escuela Profesional de Ingeniería de Sistemas</div>
-  </div>
-  <div class="escudo"><img src="data:image/png;base64,{escudo}"></div>
-  <div class="curso">VISIÓN ARTIFICIAL · X CICLO · GRUPO B · 2026-II</div>
-  <div class="tipo">Proyecto de la segunda unidad</div>
-  <div class="titulo">Veedor</div>
-  <div class="lema">Control continuo de exámenes presenciales con visión artificial</div>
-  <div class="tecnicas"><span>Detección de objetos</span><span>Seguimiento</span><span>Odometría visual</span><span>Reconocimiento facial</span></div>
-  <div class="cols">
-    <div class="tarjeta"><div class="rot">DOCENTE</div><div class="nom">Ing. Fernández Chambi, Mayenka</div></div>
-    <div class="tarjeta"><div class="rot">PRESENTADO POR</div>
-      <div class="nom">Arela Mamani, Franco Abondanshieri</div><div class="nom">Apaza Mamani, Gian Marco</div>
-      <div class="nom">Quispe Quispe, Shamely Angeles</div><div class="nom">Layme Maquera, Jhon Clinton</div></div>
-  </div>
-  <table class="enl"><tr><td class="e1">Video comercial</td><td>{enl(a.video) if a.video else '<span class="chip pen">Enlace por completar</span>'}</td></tr>
-  <tr><td class="e1">Código fuente</td><td>{enl(a.codigo)}</td></tr></table>
-  <div class="lugar">PUNO – PERÚ · 2026</div>
+  <div class="u1">UNIVERSIDAD NACIONAL DEL ALTIPLANO DE PUNO</div>
+  <div class="u2">FACULTAD DE INGENIERÍA MECÁNICA ELÉCTRICA, ELECTRÓNICA Y SISTEMAS</div>
+  <div class="u3">ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS</div>
+  <div class="esc"><img src="data:image/png;base64,{escudo}"></div>
+  <div class="curso">CURSO: VISIÓN ARTIFICIAL</div>
+  <div class="curso2">X ciclo · Grupo B · Semestre 2026-II</div>
+  <div class="regla"></div>
+  <div class="tipo">PROYECTO DE LA SEGUNDA UNIDAD</div>
+  <div class="titulo">VEEDOR: CONTROL CONTINUO DE EXÁMENES PRESENCIALES MEDIANTE VISIÓN ARTIFICIAL</div>
+  <div class="regla"></div>
+  <div class="rot">DOCENTE</div>
+  <div class="nom">Ing. Fernández Chambi, Mayenka</div>
+  <div class="rot" style="margin-top:7mm">PRESENTADO POR</div>
+  <div class="nom">Arela Mamani, Franco Abondanshieri</div>
+  <div class="nom">Apaza Mamani, Gian Marco</div>
+  <div class="nom">Quispe Quispe, Shamely Angeles</div>
+  <div class="nom">Layme Maquera, Jhon Clinton</div>
+  <table class="enl"><tr><td class="e1">Código fuente</td><td>{enl(a.codigo)}</td></tr>
+  <tr><td class="e1">Video comercial</td><td>{enl(a.video) if a.video else "Enlace por completar"}</td></tr></table>
+  <div class="lugar">PUNO – PERÚ<br>2026</div>
 </section>'''
 
 CSS = """
@@ -468,7 +468,7 @@ CSS = """
   @top-right{content:"Escuela Profesional de Ingeniería de Sistemas";white-space:nowrap;font:500 8pt 'DM Sans';color:#5B6575;padding-bottom:3mm;border-bottom:.5mm solid #2457D6;vertical-align:bottom}
   @bottom-left{content:"Universidad Nacional del Altiplano – Puno";white-space:nowrap;font:500 8pt 'DM Sans';color:#5B6575;padding-top:3mm;border-top:.3mm solid #C7D3EC;vertical-align:top}
   @bottom-right{content:"Página " counter(page);font:800 9pt 'Plus Jakarta Sans';color:#2457D6;padding-top:3mm;border-top:.3mm solid #C7D3EC;vertical-align:top}}
-@page:first{margin:0;@top-left{content:none;border:0}@top-right{content:none;border:0}@bottom-left{content:none;border:0}@bottom-right{content:none;border:0}}
+@page:first{@top-left{content:none;border:0}@top-right{content:none;border:0}@bottom-left{content:none;border:0}@bottom-right{content:none;border:0}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font:400 10.5pt/1.5 'DM Sans','Segoe UI',sans-serif;color:#1F2937;text-align:left;font-variant-numeric:lining-nums;font-optical-sizing:auto}
@@ -507,24 +507,20 @@ thead{display:table-header-group}tr{break-inside:avoid}
 .caja.ok{background:#E3F6F3;border-left:1.8mm solid #0E9F8E}.caja.ok b{color:#0A7A6D}
 .ref{font-size:9.3pt;line-height:1.5;margin:0 0 2.4mm;padding-left:9mm;text-indent:-9mm;word-break:break-word}.ref .rn{display:inline-block;width:8mm;text-indent:0;font-weight:800;color:#2457D6}
 /* portada */
-.caratula{height:297mm;break-after:page;text-align:center;position:relative;overflow:hidden}
-.banda{background:linear-gradient(135deg,#0A1F55 0%,#1B46B8 100%);color:#fff;padding:17mm 22mm 28mm;height:70mm}
-.banda .uni{font-size:16pt;font-weight:800;letter-spacing:.2mm}.banda .fac{font-size:9.6pt;margin-top:2.4mm;color:#DCE6FF;font-weight:500}.banda .esc{font-size:10.4pt;margin-top:1mm;font-weight:700}
-.escudo{width:44mm;height:44mm;border-radius:50%;background:#fff;margin:-22mm auto 0;display:flex;align-items:center;justify-content:center;box-shadow:0 1.2mm 4mm rgba(15,42,107,.28);border:1.2mm solid #F08A24;position:relative}
-.escudo img{width:27mm}
-.curso{font-size:8.6pt;font-weight:700;color:#5B6575;letter-spacing:.5mm;margin-top:9mm}
-.tipo{font-size:11pt;font-weight:700;color:#F08A24;margin-top:3mm}
-.titulo{font-size:62pt;font-weight:800;line-height:1.05;color:#0F2A6B;letter-spacing:-.6mm;margin-top:1mm}
-.lema{font-size:13pt;font-weight:600;color:#1F2937;margin:1mm 26mm 0;line-height:1.35}
-.tecnicas{margin:8mm 14mm 0;display:flex;flex-wrap:wrap;justify-content:center;gap:2mm}
-.tecnicas span{background:#E8F0FF;color:#0F2A6B;font-size:8.6pt;font-weight:700;padding:1.2mm 3.4mm;border-radius:5mm}
-.tecnicas span:nth-child(2){background:#E3F6F3;color:#0A7A6D}.tecnicas span:nth-child(3){background:#FFF1DE;color:#A95A00}.tecnicas span:nth-child(4){background:#F1E6FF;color:#5B2DA8}
-.cols{display:flex;gap:5mm;margin:13mm 22mm 0;text-align:left}
-.tarjeta{flex:1;background:#F5F8FF;border:.3mm solid #C9D8FA;border-radius:4mm;padding:4mm 5mm}.tarjeta:first-child{flex:.8}
-.rot{font-size:7.6pt;font-weight:800;color:#2457D6;letter-spacing:.5mm;margin-bottom:1.6mm}.nom{font-size:10pt;font-weight:600;color:#1F2937;line-height:1.55}
-table.enl{margin:11mm 22mm 0;width:calc(100% - 44mm);font-size:8.6pt;text-align:left}
-table.enl td{padding:2mm 3mm}td.e1{background:#E8F0FF!important;font-weight:800;width:26%;color:#0F2A6B}
-.lugar{position:absolute;left:0;right:0;bottom:0;background:#F08A24;color:#fff;font-weight:800;font-size:10pt;letter-spacing:.6mm;padding:4mm 0}
+.caratula{height:245mm;break-after:page;text-align:center;font-family:Cambria,Georgia,'Times New Roman',serif;color:#111;position:relative}
+.caratula .u1{font-size:16pt;font-weight:700;color:#0F2A6B;letter-spacing:.2mm}
+.caratula .u2{font-size:10.5pt;margin-top:2.2mm}.caratula .u3{font-size:11pt;font-weight:700;margin-top:1.2mm}
+.caratula .esc{margin:7mm 0 6mm}.caratula .esc img{width:36mm}
+.caratula .curso{font-size:12pt;font-weight:700;letter-spacing:.3mm}.caratula .curso2{font-size:10.5pt;margin-top:1mm;color:#333}
+.caratula .regla{border-top:.5mm solid #0F2A6B;border-bottom:.2mm solid #0F2A6B;height:1.4mm;margin:6mm 30mm}
+.caratula .tipo{font-size:11pt;letter-spacing:.4mm;color:#333}
+.caratula .titulo{font-size:17pt;font-weight:700;line-height:1.35;color:#0F2A6B;margin:3.5mm 8mm 0}
+.caratula .rot{font-size:9.5pt;font-weight:700;letter-spacing:.5mm;color:#333}
+.caratula .nom{font-size:11.5pt;line-height:1.6}
+table.enl{margin:7mm 6mm 0;width:calc(100% - 12mm);font-size:9pt;text-align:left;border-collapse:collapse;border:.25mm solid #777;border-radius:0;overflow:visible}
+table.enl td{padding:1.8mm 3mm;border:.25mm solid #777;background:#fff!important;font-family:Cambria,Georgia,serif;word-break:break-all}
+td.e1{font-weight:700;width:24%;white-space:nowrap}
+.caratula .lugar{position:absolute;left:0;right:0;bottom:0;font-size:11.5pt;font-weight:700;line-height:1.5;color:#0F2A6B}
 /* índices */
 .indice{break-after:page}
 .ti{display:flex;align-items:baseline;gap:2mm;padding:.7mm 0;font-size:9.6pt;line-height:1.3;color:#1F2937}
