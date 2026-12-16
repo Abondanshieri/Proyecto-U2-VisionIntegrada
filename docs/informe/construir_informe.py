@@ -75,7 +75,7 @@ def _titulo(nivel, texto, ident):
 
 def H1(texto, ident):
     m = _titulo(1, texto, ident)
-    interior = f'<span class="num">{m.group(1)}</span> {md(m.group(2))}' if m else md(texto)
+    interior = md(texto)
     return f'<h1 id="s-{ident}">{interior}</h1>'
 
 def H2(texto, ident):
@@ -201,7 +201,7 @@ def contenido():
     add(H2("2.2 Objetivos", "objetivos"))
     add(P("**Objetivo general.** Desarrollar y demostrar un programa que integre detección de objetos, seguimiento, odometría visual y reconocimiento facial para apoyar el control continuo de un examen presencial."))
     add(P("**Objetivos específicos.**"))
-    add(UL(["Inscribir a los alumnos con su propio celular, de forma rápida y sin guardar sus fotos.",
+    add(OL(["Inscribir a los alumnos con su propio celular, de forma rápida y sin guardar sus fotos.",
             "Fijar al iniciar el examen quién ocupa cada asiento y avisar cuando algo cambia.",
             "Detectar aparatos prohibidos (celular, laptop, audífonos) a la vista.",
             "Permitir que un vigilante compruebe de cerca cada aviso, de modo que la decisión final sea siempre de una persona.",
@@ -341,8 +341,8 @@ def contenido():
     add(F(fig_alc, "Alcance de reconocimiento según la cámara (metros).", "alc"))
     add(H2("7.2 Lo observado en la exposición y sus causas", "exposicion"))
     add(P("En la exposición el programa funcionó en vivo, pero **no detectó todos los celulares y no activó la señal de movimiento sospechoso**. Al revisar el código encontramos las causas:"))
-    add(UL(["**Celulares.** Con muchos rostros a la vista, la segunda mirada revisa seis zonas por pasada y hace cerca de una pasada por segundo. Cada persona se revisa solo cada dos o tres segundos, pero la alerta exige verlo dos veces en tres segundos, y casi nunca coinciden. Además, a 8 o 10 m el celular mide solo 25 a 35 píxeles y la pasada completa casi no lo ve.",
-            "**Movimiento.** Con la cámara en 4K el programa procesa de 1 a 3 rostros por segundo y un giro de cabeza dura cerca de un segundo. La regla pide dos lecturas seguidas de lado, y casi nunca se cumplen. Además, el umbral de ocho giros por minuto no se validó con personas."]))
+    add(P("**Celulares.** Con muchos rostros a la vista, la segunda mirada revisa seis zonas por pasada y hace cerca de una pasada por segundo. Cada persona se revisa solo cada dos o tres segundos, pero la alerta exige verlo dos veces en tres segundos, y casi nunca coinciden. Además, a 8 o 10 m el celular mide solo 25 a 35 píxeles y la pasada completa casi no lo ve."))
+    add(P("**Movimiento.** Con la cámara en 4K el programa procesa de 1 a 3 rostros por segundo y un giro de cabeza dura cerca de un segundo. La regla pide dos lecturas seguidas de lado, y casi nunca se cumplen. Además, el umbral de ocho giros por minuto no se validó con personas."))
     add(P("Las mejoras para corregirlo ya están definidas en la {s:propuestas}."))
 
     add(H1("8. Análisis de factibilidad", "factibilidad"))
@@ -473,38 +473,31 @@ CSS = """
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font:400 10.5pt/1.5 'DM Sans','Segoe UI',sans-serif;color:#1F2937;text-align:left;font-variant-numeric:lining-nums;font-optical-sizing:auto}
 h1,h2,.cap,figcaption,th,.ti,.caja b,.chip,.caratula{font-family:'Plus Jakarta Sans','DM Sans',sans-serif}
-h1{font-size:19pt;font-weight:800;line-height:1.5;color:#0F2A6B;margin:10mm 0 4mm;padding-bottom:2.4mm;border-bottom:.4mm solid #C9D8FA;break-after:avoid}
-h1 .num{display:inline-block;vertical-align:middle;min-width:11mm;height:11mm;line-height:11mm;text-align:center;border-radius:3mm;background:linear-gradient(135deg,#0F2A6B,#2457D6);color:#fff;font-size:15pt;font-weight:800;margin-right:3.5mm;padding:0 1.5mm}
-h1.sin{margin-top:0;font-size:19pt}
-h2{font-size:13pt;font-weight:800;line-height:1.5;color:#2457D6;margin:7mm 0 2.6mm;break-after:avoid}
-h2::before{content:"";display:inline-block;width:2.6mm;height:2.6mm;border-radius:.8mm;background:#F08A24;margin-right:2.6mm;vertical-align:.1mm}
+h1{font-size:17pt;font-weight:800;line-height:1.5;color:#0F2A6B;margin:10mm 0 4mm;padding-bottom:1.6mm;border-bottom:.3mm solid #0F2A6B;break-after:avoid}
+h1.sin{margin-top:0;font-size:17pt}
+h2{font-size:12.5pt;font-weight:800;line-height:1.5;color:#0F2A6B;margin:7mm 0 2.4mm;break-after:avoid}
 p{margin:0 0 3mm;line-height:1.5}
 ul,ol{margin:0 0 3.4mm 6.5mm}li{margin-bottom:1.6mm;line-height:1.5;padding-left:1mm}
-li::marker{color:#2457D6;font-weight:700}
+li::marker{color:#1F2937}
 b{font-weight:700;color:#14213D}
-p.clave{font-size:9.5pt;color:#3B4A63;background:#F3F7FF;border-radius:3mm;padding:2.4mm 4mm}
+p.clave{font-size:9.5pt;color:#333}
 code{font:9pt Consolas,monospace;background:#EAF0FF;color:#0F2A6B;padding:0 1.2mm;border-radius:1mm}
 a{color:#2457D6;text-decoration:none;word-break:break-word}
 a.xr{font-weight:700}
 .cita{font-size:8.5pt;font-weight:700;vertical-align:.12em}.cita a{color:#2457D6}
 figure{margin:4mm auto 5mm;break-inside:avoid;text-align:center}
-figure svg{width:100%;height:auto;display:block}figure img{display:block;margin:0 auto;border-radius:3mm}
+figure svg{width:100%;height:auto;display:block}figure img{display:block;margin:0 auto}
 figcaption{font-size:8.8pt;line-height:1.5;color:#5B6575;margin-top:2mm;text-align:center}figcaption b{color:#0F2A6B}
 .tabla{margin:3mm 0 5mm}.tabla.corta{break-inside:avoid}
 .cap{font-size:8.8pt;line-height:1.5;color:#5B6575;margin-bottom:1.8mm;text-align:left;break-after:avoid}.cap b{color:#0F2A6B}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:8.8pt;line-height:1.5;text-align:left;border-radius:3mm;overflow:hidden;border:.3mm solid #C9D8FA}
-th{background:linear-gradient(135deg,#0F2A6B,#2457D6);color:#fff;padding:2.2mm 2.6mm;font-weight:700;text-align:left;font-size:8.8pt}
-td{padding:2.2mm 2.6mm;border-top:.25mm solid #DCE6FA;vertical-align:top}
-tbody tr:nth-child(even) td{background:#F5F8FF}
-td.k{font-weight:700;color:#0F2A6B}
+table{width:100%;border-collapse:collapse;font-size:8.8pt;line-height:1.5;text-align:left;border:.3mm solid #6B7280}
+th{background:#E5E8EE;color:#111;padding:2mm 2.6mm;font-weight:800;text-align:left;font-size:8.8pt;border:.3mm solid #6B7280}
+td{padding:2mm 2.6mm;border:.3mm solid #9CA3AF;vertical-align:top}
+td.k{font-weight:700;color:#111}
 thead{display:table-header-group}tr{break-inside:avoid}
-.chip{display:inline-block;padding:.4mm 2.4mm;border-radius:5mm;font-size:8pt;font-weight:700;white-space:nowrap;line-height:1.5}
-.chip.ok{background:#DDF4EC;color:#0B7A5E}.chip.par{background:#FFEBCC;color:#A95A00}.chip.pen{background:#FDE2E0;color:#B3261E}
-.caja{border-radius:3mm;padding:3mm 4.4mm;margin:3mm 0 5mm;font-size:9.8pt;line-height:1.5;break-inside:avoid}
-.caja b{display:block;font-size:10pt;margin-bottom:.6mm}
-.caja.info{background:#E8F0FF;border-left:1.8mm solid #2457D6}.caja.info b{color:#2457D6}
-.caja.warn{background:#FFF1DE;border-left:1.8mm solid #F08A24}.caja.warn b{color:#B35F00}
-.caja.ok{background:#E3F6F3;border-left:1.8mm solid #0E9F8E}.caja.ok b{color:#0A7A6D}
+.chip{font-weight:800;color:#111;white-space:nowrap}
+.caja{border:.3mm solid #6B7280;background:#F3F4F6;padding:2.6mm 4.2mm;margin:3mm 0 5mm;font-size:9.8pt;line-height:1.5;break-inside:avoid}
+.caja b{display:inline;font-size:9.8pt;color:#111}
 .ref{font-size:9.3pt;line-height:1.5;margin:0 0 2.4mm;padding-left:9mm;text-indent:-9mm;word-break:break-word}.ref .rn{display:inline-block;width:8mm;text-indent:0;font-weight:800;color:#2457D6}
 /* portada */
 .caratula{height:245mm;break-after:page;text-align:center;font-family:Cambria,Georgia,'Times New Roman',serif;color:#111;position:relative}
@@ -517,7 +510,7 @@ thead{display:table-header-group}tr{break-inside:avoid}
 .caratula .titulo{font-size:17pt;font-weight:700;line-height:1.35;color:#0F2A6B;margin:3.5mm 8mm 0}
 .caratula .rot{font-size:9.5pt;font-weight:700;letter-spacing:.5mm;color:#333}
 .caratula .nom{font-size:11.5pt;line-height:1.6}
-table.enl{margin:7mm 6mm 0;width:calc(100% - 12mm);font-size:9pt;text-align:left;border-collapse:collapse;border:.25mm solid #777;border-radius:0;overflow:visible}
+table.enl{margin:7mm 6mm 0;width:calc(100% - 12mm);font-size:9pt;text-align:left;border-collapse:collapse;border:.25mm solid #777}
 table.enl td{padding:1.8mm 3mm;border:.25mm solid #777;background:#fff!important;font-family:Cambria,Georgia,serif;word-break:break-all}
 td.e1{font-weight:700;width:24%;white-space:nowrap}
 .caratula .lugar{position:absolute;left:0;right:0;bottom:0;font-size:11.5pt;font-weight:700;line-height:1.5;color:#0F2A6B}
