@@ -32,3 +32,8 @@ faces/
 .idea/
 Thumbs.db
 .env
+
+# video comercial: dependencias y salidas (no van a git)
+video/node_modules/
+video/tmp/
+video/salida/

@@ -54,12 +54,14 @@ body.quieto .muelle{opacity:.45}
 .tarjeta{display:flex;gap:.8em;align-items:center;text-align:left;background:#fff;color:var(--tinta);border-radius:1.1em;padding:.55em 1em .55em .55em;box-shadow:0 8px 30px rgba(0,0,0,.35);font:400 1em "DM Sans",system-ui,sans-serif;animation:entra .35s cubic-bezier(.2,.8,.2,1)}
 .tarjeta img{width:4em;height:4em;object-fit:cover;border-radius:.7em;background:#cfe9e1;flex:none}
 .tarjeta b{display:block;font-family:var(--titulo);color:#b4232a}
+.verif{display:block;font-style:normal;font-size:.85em;margin-top:.3em;padding:.1em .65em;border-radius:99px;width:fit-content;max-width:100%}
+.verif.pendiente{background:#ffe3a6;color:#5b3d00}.verif.descartada{background:#c8efe2;color:#06503f}.verif.confirmada{background:#f6c3c5;color:#7d1a20}
 @keyframes entra{from{transform:translateX(40px);opacity:0}}
 
 #cajon{position:fixed;z-index:4;top:0;right:0;bottom:0;width:clamp(320px,34vw,640px);background:var(--papel);color:var(--tinta);display:flex;flex-direction:column;gap:1em;padding:1.2em;border-radius:1.6em 0 0 1.6em;box-shadow:-20px 0 60px rgba(0,0,0,.35);transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s;touch-action:pan-y}
 #cajon.abierto{transform:none;visibility:visible}
 .pestanas{display:flex;gap:.2em;align-items:center}
-.pestanas [role=tab]{padding:.6em .8em;border-radius:99px;color:var(--suave);min-height:3em;white-space:nowrap}
+.pestanas [role=tab]{padding:.6em .7em;border-radius:99px;color:var(--suave);min-height:3em;white-space:nowrap}
 .pestanas [aria-selected=true]{background:var(--tinta);color:#fff}
 .pestanas .redondo{margin-left:auto;width:3em;height:3em}
 .hoja{flex:1;overflow:auto;display:flex;flex-direction:column;gap:.6em}
@@ -72,6 +74,30 @@ body.quieto .muelle{opacity:.45}
 .interruptor{display:flex;gap:.8em;align-items:center;min-height:3em;cursor:pointer}
 .interruptor input{width:1.4em;height:1.4em;accent-color:var(--verde)}
 
+.mapa{width:100%;aspect-ratio:1;background:#e5f1ed;border-radius:1.2em;flex:none}
+.mapa .camino{fill:none;stroke:#0e2a2b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mapa .rastro{fill:none;stroke:#0e2a2b;stroke-opacity:.18;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
+.mapa .escala{stroke:#0e2a2b;stroke-width:.9;fill:none}
+.mapa text{font:600 3.6px var(--cuerpo,sans-serif);fill:#0e2a2b}
+.mapa .inicio{fill:var(--verde)}.mapa .ahora{fill:var(--sol);stroke:#0e2a2b;stroke-width:1}
+.mapa .flecha{stroke:#0e2a2b;stroke-width:1.6;stroke-linecap:round}
+.mapa .marca-celular{fill:var(--coral);stroke:#fff;stroke-width:1.2}
+.mapa .marca-persona{fill:#ffc65c;stroke:#fff;stroke-width:1.2}
+#ronda .mapa{aspect-ratio:auto;height:36vh}
+.nota{color:var(--suave);font-size:.9em}
+.estado-ronda{display:flex;align-items:center;gap:.6em;min-height:2em}
+.estado-ronda i{width:.7em;height:.7em;border-radius:50%;background:#9fb4b0}
+.estado-ronda.activa i{background:var(--verde)}
+.boton-claro{background:var(--tinta);color:#fff;border-radius:99px;min-height:3.2em;padding:0 1.6em;flex:none}
+#mapita{left:1.2vw;bottom:1.6vw;width:clamp(120px,13vw,240px);padding:.5em;border-radius:1.2em;display:none;flex-direction:column;gap:.3em}
+#mapita.activa{display:flex}
+#mapita .mapa{border-radius:.8em}
+#mapita span{font-size:.85em;padding:0 .3em}
+.dos{display:flex;gap:4vw;justify-content:center;flex-wrap:wrap}
+.dos figure{display:grid;gap:.6em;justify-items:center}
+.dos img{height:44vh;width:44vh;max-width:40vw;max-height:40vw;image-rendering:pixelated}
+.dos figcaption b{display:block;font-family:var(--titulo);font-size:1.4em}
+.dos figcaption span{color:#b9dad3}
 .capa{position:fixed;inset:0;background:rgba(3,18,17,.94);display:grid;place-content:center;justify-items:center;gap:1.2em;padding:4vh;text-align:center;z-index:5}
 .capa img{max-width:90vw;max-height:66vh;border-radius:1.4em;background:#fff}
 .capa h2{font-size:2em}
@@ -100,31 +126,46 @@ body.quieto .muelle{opacity:.45}
 <div class="flota vidrio" id="aviso" role="status">Conectando…</div>
 
 <div class="flota muelle vidrio">
-  <button class="redondo" id="ver-qr" aria-label="Código QR de registro"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 19v1M20 14h-1"/></svg></button>
+  <button class="redondo" id="ver-qr" aria-label="Conectar celulares (códigos QR)"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 19v1M20 14h-1"/></svg></button>
   <button id="principal">Iniciar examen</button>
   <button class="redondo" data-abrir="alertas" aria-label="Ver lo anotado"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
   <button class="redondo" id="completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 </div>
+
+<button class="flota vidrio" id="mapita" aria-label="Ver la ronda">
+  <svg class="mapa" id="mapa-chico" viewBox="0 0 100 100" aria-hidden="true"></svg><span>Ronda en curso</span><span id="ronda-vistos" style="font-weight:700"></span>
+</button>
 
 <div class="flota" id="avisos" aria-live="polite"></div>
 
 <aside id="cajon" aria-label="Lo anotado">
   <div class="pestanas" role="tablist">
     <button role="tab" data-hoja="alertas">Alertas</button>
-    <button role="tab" data-hoja="aula">En el aula</button>
+    <button role="tab" data-hoja="aula">Aula</button>
     <button role="tab" data-hoja="ausentes">Ausentes</button>
+    <button role="tab" data-hoja="ronda">Ronda</button>
     <button class="redondo" id="cerrar-cajon" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="hoja" id="alertas"></div>
   <div class="hoja" id="aula"></div>
   <div class="hoja" id="ausentes"></div>
+  <div class="hoja" id="ronda">
+    <svg class="mapa" id="mapa" viewBox="0 0 100 100" role="img" aria-label="Recorrido de la ronda"></svg>
+    <p class="estado-ronda" id="estado-ronda"><i></i><span>Sin ronda</span></p>
+    <p class="nota" id="nota-mapa">El mapa muestra la forma del recorrido.</p>
+    <button class="boton-claro" id="enlace-ronda">Conectar celulares</button>
+    <div id="marcas-ronda" style="display:grid;gap:.5em"></div>
+  </div>
   <label class="interruptor"><input type="checkbox" id="seguimiento"> Mostrar el seguimiento de personas</label>
 </aside>
 
 <div class="capa" id="capa-qr" hidden>
-  <h2>Escanea y regístrate</h2>
-  <img id="qr" alt="Código QR de registro">
-  <p id="sin-registro" hidden>El registro no está abierto. Enciende ngrok y vuelve a tocar el botón.</p>
+  <h2>Conectar celulares</h2>
+  <div class="dos">
+    <figure><img id="qr" alt="Código QR de registro"><figcaption><b>Alumnos</b><span>Escanean y se registran</span></figcaption></figure>
+    <figure><img id="qr-ronda" alt="Código QR de la ronda"><figcaption><b>Vigilante</b><span>Escanea para hacer la ronda</span></figcaption></figure>
+  </div>
+  <p id="sin-registro" hidden>No hay enlace público. Abre ngrok y vuelve a tocar el botón.</p>
   <p id="total"></p>
   <button data-cerrar>Cerrar</button>
 </div>
@@ -175,8 +216,13 @@ $("principal").onclick = async () => {
   await fetch(estado.iniciado ? "api/terminar" : "api/iniciar", {method: "POST"});
   firma = "";
 };
-$("ver-qr").onclick = () => { $("sin-registro").hidden = true; $("qr").hidden = false; $("qr").src = "api/qr?" + Date.now(); $("capa-qr").hidden = false; };
-$("qr").onerror = () => { $("qr").hidden = true; $("sin-registro").hidden = false; };
+function abrirQR() {
+  $("sin-registro").hidden = true; $("qr").hidden = $("qr-ronda").hidden = false;
+  $("qr").src = "api/qr?" + Date.now(); $("qr-ronda").src = "api/qr_ronda?" + Date.now(); $("capa-qr").hidden = false;
+}
+$("ver-qr").onclick = $("enlace-ronda").onclick = abrirQR;
+$("mapita").onclick = () => abrir("ronda");
+$("qr").onerror = $("qr-ronda").onerror = () => { $("qr").hidden = $("qr-ronda").hidden = true; $("sin-registro").hidden = false; };
 function despertar() { document.body.classList.remove("quieto"); clearTimeout(quieto); quieto = setTimeout(() => document.body.classList.add("quieto"), 5000); }
 addEventListener("pointerdown", despertar); addEventListener("pointermove", despertar); despertar();
 
@@ -185,6 +231,11 @@ function tarjeta(a) {
   const b = crear("button", "tarjeta"), img = crear("img"), t = crear("div");
   img.src = "api/evidencia/" + a.n; img.alt = "";
   t.append(crear("b", "", a.motivo), crear("span", "", (a.codigo || "Sin código") + ", " + a.hora));
+  if (a.verificacion) {  /* la ronda la puede verificar de cerca: se ve en qué va */
+    const v = a.verificacion === "pendiente" ? "Por verificar" + (a.esperado ? " · debía estar " + a.esperado : "") + (a.zona ? " · " + a.zona : "")
+      : (a.verificacion === "descartada" ? "✓ " : "✗ ") + a.nota;
+    t.append(crear("em", "verif " + a.verificacion, v));
+  }
   b.append(img, t);
   b.onclick = () => { $("motivo").textContent = a.motivo + " · " + a.hora; $("evidencia").src = "api/evidencia/" + a.n; $("capa-evidencia").hidden = false; };
   return b;
@@ -214,20 +265,70 @@ function marcos(e) {
     dibujos.push(g);
   }
   for (const l of e.lugares) dibujos.push(marco(l.caja, l.estado, l.codigo || "?", "aula"));
-  for (const c of e.celulares) dibujos.push(marco(c, "rojo", "Celular", "alertas"));
+  for (const c of (e.aparatos || e.celulares.map(caja => ({nombre: "Celular", caja})))) dibujos.push(marco(c.caja, "rojo", c.nombre, "alertas"));
   lienzo.replaceChildren(...dibujos);
+}
+
+function curva(p) {  /* pasa por los puntos medios: sin vértices ni dientes */
+  const f = q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`;
+  if (p.length < 3) return "M" + p.map(f).join("L");
+  let d = "M" + f(p[0]);
+  for (let i = 1; i < p.length - 1; i++) d += `Q${f(p[i])} ${f([(p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2])}`;
+  return d + "L" + f(p[p.length - 1]);
+}
+
+function dibujarMapa(lienzo, r) {
+  const metros = r.modo === "pasos";
+  const pts = r.camino.concat(r.marcas.map(m => [m.x, m.z]));
+  const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]);
+  const minX = Math.min(...xs), minZ = Math.min(...zs), lado = Math.max(Math.max(...xs) - minX, Math.max(...zs) - minZ, metros ? 6 : 1e-6);
+  const k = 70 / lado, cx = 50 - (Math.max(...xs) - minX) * k / 2, cz = 55 - (Math.max(...zs) - minZ) * k / 2;  /* margen abajo para la regla */
+  const X = x => cx + (x - minX) * k, Y = z => 100 - (cz + (z - minZ) * k);  /* hacia delante = hacia arriba */
+  const dibujos = [];
+  if (r.camino.length > 1) {
+    const d = curva(r.camino.map(p => [X(p[0]), Y(p[1])]));
+    dibujos.push(svg("path", {class: "rastro", d}), svg("path", {class: "camino", d}));
+  }
+  const [a, b] = [r.camino[0], r.camino[r.camino.length - 1]];
+  dibujos.push(svg("circle", {class: "inicio", cx: X(a[0]), cy: Y(a[1]), r: 2.6}));
+  for (const m of r.marcas) dibujos.push(svg("circle", {class: m.tipo === "persona" ? "marca-persona" : "marca-celular", cx: X(m.x), cy: Y(m.z), r: 3.4}));
+  const yaw = r.yaw * Math.PI / 180;
+  dibujos.push(svg("line", {class: "flecha", x1: X(b[0]), y1: Y(b[1]), x2: X(b[0]) + Math.sin(yaw) * 9, y2: Y(b[1]) - Math.cos(yaw) * 9}));
+  dibujos.push(svg("circle", {class: "ahora", cx: X(b[0]), cy: Y(b[1]), r: 3}));
+  if (metros) {  /* regla: el mayor largo "redondo" que cabe en un tercio del mapa */
+    const m = [0.5, 1, 2, 5, 10, 20, 50].filter(v => v * k <= 34).pop() || 0.5, largo = m * k;
+    const t = svg("text", {x: 8 + largo / 2, y: 91.5, "text-anchor": "middle"}); t.textContent = `${m} m`;
+    dibujos.push(svg("path", {class: "escala", d: `M8,95 h${largo} M8,93.4 v3.2 M${8 + largo},93.4 v3.2`}), t);
+  }
+  lienzo.replaceChildren(...dibujos);
+}
+
+function pintarRonda(r) {
+  $("mapita").classList.toggle("activa", r.activa);
+  const vistos = (r.vistos || []).map(v => v.codigo), sin = r.marcas.filter(m => m.tipo === "persona").length;
+  $("ronda-vistos").textContent = vistos.length || sin ? `${vistos.length} reconocidos${sin ? " · " + sin + " sin registrar" : ""}${vistos.length ? ": " + vistos.slice(-3).join(", ") : ""}` : "";
+  $("estado-ronda").className = "estado-ronda" + (r.activa ? " activa" : "");
+  $("nota-mapa").textContent = r.modo === "pasos" ? `Metros aproximados: ${r.pasos} pasos de 0,65 m. Arriba es hacia donde empezaste a mirar.` : "Sin sensores del celular: solo la forma del recorrido, sin metros.";
+  $("estado-ronda").lastChild.textContent = r.activa ? (r.seguimiento || r.modo === "pasos" ? "Ronda en curso" : "Ronda en curso: recorrido perdido, apunta a una zona con detalle") : r.cuadros ? "Ronda terminada" : "Sin ronda. Toca el botón para sacar el enlace.";
+  if (r.camino.length > 1 || r.marcas.length) { dibujarMapa($("mapa"), r); if (r.activa) dibujarMapa($("mapa-chico"), r); }
+  else { $("mapa").replaceChildren(); $("mapa-chico").replaceChildren(); }
+  const fila = (titulo, detalle, fondo, texto) => { const f = crear("div", "fila"); f.append(crear("b", "", titulo), crear("span", "", detalle)); f.lastChild.style.background = fondo; if (texto) f.lastChild.style.color = texto; return f; };
+  $("marcas-ronda").replaceChildren(
+    ...r.marcas.map(m => m.tipo === "persona" ? fila("Persona sin registrar", "Rostro · " + m.hora, "#ffc65c", "#06201e") : fila(m.codigo || "Dueño sin identificar", "Celular · " + m.hora, "var(--coral)")),
+    ...(r.vistos || []).map(v => fila(v.codigo, "Reconocido en la ronda · " + v.hora, "var(--verde)")));
 }
 
 function pintar(e) {
   estado = e;
   marcos(e);
+  pintarRonda(e.ronda);
   if (!seguro) rotular();
   $("reloj").hidden = !e.iniciado;
   $("reloj").textContent = new Date(e.segundos * 1000).toISOString().slice(e.segundos >= 3600 ? 11 : 14, 19);
-  const aviso = e.error || (e.iniciado ? "" : e.inscritos ? "Ubíquense y toca Iniciar examen" : "Aún no hay inscritos: toca el código QR");
+  const aviso = e.error || (e.camara === "respaldo" ? "Cámara de respaldo: la principal no responde" : e.iniciado ? "" : e.inscritos ? "Ubíquense y toca Iniciar examen" : "Aún no hay inscritos: toca el código QR");
   $("aviso").textContent = aviso; $("aviso").hidden = !aviso;
   $("n-verde").textContent = e.lugares.filter(l => l.estado === "verde").length;
-  $("n-rojo").textContent = e.alertas.length;
+  $("n-rojo").textContent = e.alertas.filter(a => a.verificacion !== "descartada").length;  /* las falsas alarmas ya verificadas no cuentan */
   $("n-ausentes").textContent = e.iniciado ? e.ausentes.length : 0;
   $("total").textContent = e.inscritos + (e.inscritos === 1 ? " inscrito" : " inscritos");
 

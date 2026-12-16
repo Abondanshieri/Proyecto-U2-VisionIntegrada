@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06201e">
+<title>Ronda · Veedor</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--hondo:#06201e;--vidrio:rgba(7,34,32,.74);--papel:#f4faf8;--tinta:#0e2a2b;--verde:#12a37f;--sol:#ffc65c;--coral:#e5484d;--titulo:"Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{background:var(--hondo);color:#fff;font:400 16px/1.45 "DM Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+h1,h2,button,.marca,.chip b{font-family:var(--titulo)}
+button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.boton{width:100%;height:60px;border-radius:20px;background:var(--sol);color:var(--tinta);font:700 18px var(--titulo);transition:transform .12s}
+.boton:active{transform:scale(.98)}
+.boton.fino{background:var(--vidrio);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.marca{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px}
+.marca svg{width:28px;height:28px}
+
+.pantalla{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(22px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom))}
+#inicio .centro,#fin .centro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
+h1{font-size:clamp(30px,9vw,40px);font-weight:800;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
+.pasos{list-style:none;display:grid;gap:14px}
+.pasos li{display:flex;gap:14px;align-items:center;color:#cfe9e1}
+.pasos svg{width:34px;height:34px;flex:none;fill:none;stroke:var(--sol);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.error{color:#ffd0d2;background:rgba(229,72,77,.18);border-radius:16px;padding:14px 16px}
+
+#camara{position:fixed;inset:0;background:#000}
+#camara video{width:100%;height:100%;object-fit:cover}
+.flota{position:fixed;left:16px;right:16px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.arriba{top:max(14px,env(safe-area-inset-top))}
+.abajo{bottom:max(16px,env(safe-area-inset-bottom))}
+.chip{display:flex;align-items:center;gap:10px;border-radius:99px;padding:10px 16px;background:var(--vidrio);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-weight:500;min-height:44px}
+.chip i{width:11px;height:11px;border-radius:50%;background:var(--verde);flex:none}
+.chip.ambar i{background:var(--sol)}
+.chip.rojo i{background:var(--coral)}
+.chip b{font-size:20px;font-weight:800}
+#diag{position:fixed;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);font:500 12px/1.3 system-ui,sans-serif;color:#cfe9e1;background:var(--vidrio);border-radius:12px;padding:6px 10px;word-break:break-word}
+#caras{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.cara{position:absolute;border:3px solid var(--verde);border-radius:10px;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.cara b{position:absolute;left:-3px;bottom:100%;margin-bottom:6px;padding:3px 10px;border-radius:99px;background:var(--verde);color:#fff;font:800 15px var(--titulo);white-space:nowrap}
+.cara.sin{border-color:var(--sol)}.cara.sin b{background:var(--sol);color:var(--tinta)}
+.cara.lejos{border:2px dashed #cfe9e1;box-shadow:none}.cara.lejos b{background:rgba(7,34,32,.7);color:#cfe9e1;font-weight:500}
+#pend{position:fixed;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 112px);display:flex;flex-direction:column;gap:8px;max-height:34dvh;overflow:auto}
+.pend{width:100%;height:auto;text-align:left;padding:10px 14px;border-radius:16px;background:var(--vidrio);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:500 14px/1.3 "DM Sans",system-ui,sans-serif;display:block;border:2px solid transparent}
+.pend b{display:block;font:800 15px var(--titulo)}.pend.sel{border-color:var(--sol)}
+#tarea{position:fixed;left:16px;right:16px;top:calc(max(14px,env(safe-area-inset-top)) + 58px);padding:12px 16px;border-radius:18px;background:var(--vidrio);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:500 15px/1.3 "DM Sans",system-ui,sans-serif}
+#tarea b{display:block;font:800 17px var(--titulo)}#tarea.ok{background:var(--verde)}#tarea.no{background:var(--coral)}#tarea.ambar{background:var(--sol);color:var(--tinta)}
+#destello{position:fixed;inset:0;border:8px solid var(--coral);border-radius:0;pointer-events:none;opacity:0}
+#destello.on{animation:parpadeo 1.2s ease-out}
+@keyframes parpadeo{0%{opacity:1;background:rgba(229,72,77,.28)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#destello.on{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<section class="pantalla" id="inicio">
+  <div class="marca"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 9V7a4 4 0 0 1 4-4h2M19 3h2a4 4 0 0 1 4 4v2M25 19v2a4 4 0 0 1-4 4h-2M9 25H7a4 4 0 0 1-4-4v-2"/><circle cx="14" cy="14" r="4.2" fill="#ffc65c" stroke="none"/></svg>Veedor</div>
+  <div class="centro">
+    <h1>Ronda por el salón</h1>
+    <ul class="pasos">
+      <li><svg viewBox="0 0 24 24"><path d="M5 20l4-9 4 4 6-10"/><circle cx="5" cy="20" r="1.6"/></svg>Camina despacio por los pasillos</li>
+      <li><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="1.5"/><path d="M12 15v6"/></svg>Apunta a las mesas, sin girar de golpe</li>
+      <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>La pizarra marca cada celular y cada rostro sin registrar</li>
+    </ul>
+    <p class="error" id="error" role="alert" hidden></p>
+  </div>
+  <button class="boton" id="iniciar">Iniciar ronda</button>
+</section>
+
+<section id="camara" hidden>
+  <video id="video" playsinline muted autoplay></video>
+  <div id="caras"></div>
+  <div id="tarea" hidden></div>
+  <div id="pend"></div>
+  <div id="destello"></div>
+  <div class="flota arriba">
+    <div class="chip" id="estado" role="status"><i></i><span id="texto">Iniciando…</span></div>
+    <div class="chip"><b id="cuenta">0</b><span>celulares</span><span id="rostros"></span><span id="pasos"></span></div>
+  </div>
+  <div id="diag" aria-live="off"></div>
+  <div class="flota abajo"><button class="boton fino" id="terminar">Terminar ronda</button></div>
+</section>
+
+<section class="pantalla" id="fin" hidden>
+  <div class="marca">Veedor</div>
+  <div class="centro">
+    <h1 id="resumen">Ronda terminada</h1>
+    <p style="color:#cfe9e1">Ya puedes cerrar esta página. Lo anotado queda en la pizarra.</p>
+  </div>
+  <button class="boton" id="otra">Hacer otra ronda</button>
+</section>
+
+<canvas id="lienzo" hidden></canvas>
+<script>
+const $ = id => document.getElementById(id);
+const clave = new URLSearchParams(location.search).get("k") || "";
+const cabeceras = {"ngrok-skip-browser-warning": "1"};
+const api = (ruta, cuerpo) => fetch(`/ronda/api/${ruta}?k=${encodeURIComponent(clave)}`, {method: "POST", body: cuerpo, headers: cabeceras});
+let pista = false, ultimoRostro = 0;
+let activo = false, flujo = null, bloqueo = null, ultimoNuevo = 0, socket = null, proximoIntento = 0, enviados = 0, ultimoError = "";
+const diag = () => { const d = document.getElementById("diag"); if (d) d.textContent = `conexión ${socket ? "ok" : "no"} · cuadros ${enviados} · rostro mayor ${ultimoRostro || 0} px${ultimoError ? " · " + ultimoError : ""}`; };
+addEventListener("error", e => { ultimoError = "error: " + (e.message || "desconocido"); diag(); });
+addEventListener("unhandledrejection", e => { ultimoError = "error: " + (e.reason && (e.reason.message || e.reason.name) || e.reason); diag(); });
+
+/* Los cuadros van por una sola conexión (WebSocket): con peticiones sueltas se acabaría la cuota gratis de ngrok. */
+function conectar() {
+  return new Promise(ok => {
+    const s = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ronda/ws?k=${encodeURIComponent(clave)}`);
+    s.binaryType = "arraybuffer";
+    s.onopen = () => { socket = s; ok(true); };
+    s.onerror = s.onclose = () => { if (socket === s) socket = null; ok(false); };
+  });
+}
+function enviar(foto) {
+  if (socket) return new Promise((ok, mal) => { socket.onmessage = m => ok(JSON.parse(m.data)); socket.onclose = () => { socket = null; mal(new Error("cerrada")); }; socket.send(foto); });
+  return api("cuadro", foto).then(r => r.status === 403 ? {prohibido: true} : r.json());  /* respaldo si la conexión falla */
+}
+
+/* Sensores: el giroscopio da el rumbo y el acelerómetro marca los pasos; el servidor los convierte en metros. */
+let rumbo = null, lote = [], ultimoLote = 0, hayMovimiento = false;
+function rumboDe(alfa, beta, gama) {  /* hacia dónde mira la cámara trasera, en grados desde el norte; null si apunta al suelo o al techo */
+  const r = Math.PI / 180, ca = Math.cos(alfa * r), sa = Math.sin(alfa * r), cb = Math.cos(beta * r), sb = Math.sin(beta * r), cg = Math.cos(gama * r), sg = Math.sin(gama * r);
+  const ex = ca * -sg - sa * sb * cg, ey = sa * -sg + ca * sb * cg;
+  return Math.hypot(ex, ey) < 0.25 ? null : (Math.atan2(ex, ey) / r + 360) % 360;
+}
+function alOrientar(e) { if (e.alpha != null) { const h = rumboDe(e.alpha, e.beta, e.gamma); if (h != null) rumbo = h; } }
+function alMover(e) {
+  const g = e.accelerationIncludingGravity;
+  if (!g || g.x == null || rumbo == null) return;
+  hayMovimiento = true;
+  lote.push([Math.round(performance.now()), +Math.hypot(g.x, g.y, g.z).toFixed(2), +rumbo.toFixed(1)]);
+  if (lote.length > MAX_LOTE) lote.splice(0, lote.length - MAX_LOTE);
+  if (performance.now() - ultimoLote >= 250 && socket && socket.readyState === 1) { socket.send(JSON.stringify({m: lote})); lote = []; ultimoLote = performance.now(); }
+}
+const MAX_LOTE = 400;
+function pedirSensores() {  /* en iPhone hay que pedir permiso dentro del toque del botón, antes de cualquier otra espera */
+  const pide = E => typeof E?.requestPermission === "function" ? E.requestPermission().catch(() => "denied") : Promise.resolve("granted");
+  return Promise.all([pide(window.DeviceMotionEvent), pide(window.DeviceOrientationEvent)]).then(r => r.every(x => x === "granted"));
+}
+function activarSensores() { addEventListener("deviceorientation", alOrientar); addEventListener("devicemotion", alMover); }
+function apagarSensores() { removeEventListener("deviceorientation", alOrientar); removeEventListener("devicemotion", alMover); rumbo = null; lote = []; hayMovimiento = false; }
+
+function pintarCaras(lista) {  /* los cuadros llegan normalizados al video; el video se ve recortado (cover): se recalcula el encuadre */
+  const v = $("video"), W = innerWidth, H = innerHeight, vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw || !vh) return;
+  const k = Math.max(W / vw, H / vh), dx = (W - vw * k) / 2, dy = (H - vh * k) / 2;
+  $("caras").replaceChildren(...(lista || []).map(c => {
+    const d = document.createElement("div"); d.className = "cara " + (c.tipo === "ok" ? "" : c.tipo === "sin" ? "sin" : "lejos");
+    d.style.cssText = `left:${dx + c.x * vw * k}px;top:${dy + c.y * vh * k}px;width:${c.w * vw * k}px;height:${c.h * vh * k}px`;
+    const t = document.createElement("b"); t.textContent = c.tipo === "ok" ? c.codigo : c.tipo === "sin" ? "Sin registrar" : "Acércate"; d.appendChild(t); return d;
+  }));
+}
+/* Verificación dirigida: la pizarra marcó a alguien (cambio de persona); aquí se elige y se apunta a su rostro. */
+let tareaSel = null, resultadoHasta = 0, pendVisto = "";
+function elegir(n) { tareaSel = n; resultadoHasta = 0; if (socket && socket.readyState === 1) socket.send(JSON.stringify({t: n})); pendVisto = ""; }
+function pintarPendientes(lista) {
+  const clave = JSON.stringify([lista, tareaSel]);
+  if (clave === pendVisto) return;
+  pendVisto = clave;
+  $("pend").replaceChildren(...(lista || []).map(p => {
+    const b = document.createElement("button"); b.className = "pend" + (p.n === tareaSel ? " sel" : "");
+    const t = document.createElement("b"); t.textContent = p.motivo + " · " + p.hora;
+    b.append(t, (p.esperado ? "Debía estar " + p.esperado : "Persona sin identificar") + (p.zona ? " · " + p.zona : ""));
+    b.onclick = () => elegir(p.n); return b;
+  }));
+}
+function pintarTarea(t) {
+  const caja = $("tarea"), ahora = performance.now();
+  const poner = (clase, titulo, texto) => { caja.hidden = false; caja.className = clase; caja.replaceChildren(Object.assign(document.createElement("b"), {textContent: titulo}), texto); };
+  if (t && t.estado === "resuelta") {
+    resultadoHasta = ahora + 7000; tareaSel = null; pendVisto = ""; navigator.vibrate?.(t.veredicto === "descartada" ? [120] : [200, 80, 200]);
+    poner(t.veredicto === "descartada" ? "ok" : "no", (t.veredicto === "descartada" ? "✓ Falsa alarma" : "✗ Confirmado"), t.nota);
+    return;
+  }
+  if (ahora < resultadoHasta) return;  /* se deja el resultado a la vista unos segundos */
+  if (!t || t.estado === "cerrada") { caja.hidden = true; if (t) { tareaSel = null; pendVisto = ""; } return; }
+  if (t.estado === "manual") {  /* conducta: se mira de cerca y decide quien recorre */
+    poner("ambar", t.motivo, (t.zona ? t.zona + ". " : "") + "Obsérvala de cerca y decide.");
+    for (const [v, texto] of [["descartada", "Todo normal"], ["confirmada", "Confirmar"]]) {
+      const b = document.createElement("button"); b.className = "boton fino"; b.textContent = texto; b.style.cssText = "height:44px;margin-top:8px;width:48%;display:inline-block;margin-right:2%";
+      b.onclick = () => { if (socket && socket.readyState === 1) socket.send(JSON.stringify({r: t.n, v})); tareaSel = null; pendVisto = ""; caja.hidden = true; }; caja.append(b);
+    }
+    return;
+  }
+  if (t.estado === "sin_certeza") return poner("ambar", "No logro decidir", "Acércate al rostro (a menos de 1 m), de frente y con luz. Toca la alerta otra vez para reintentar.");
+  if (t.estado === "midiendo") return poner("", "Midiendo… " + t.lecturas + "/3", "Quédate quieto apuntando al rostro.");
+  poner("", "Apunta al rostro", (t.esperado ? "Debía estar " + t.esperado : "Verifica quién es") + (t.zona ? " · " + t.zona : "") + ". A menos de 1 m.");
+}
+function error(texto) { $("error").textContent = texto; $("error").hidden = !texto; }
+function mostrar(id) { for (const s of ["inicio", "camara", "fin"]) $(s).hidden = s !== id; }
+function estado(texto, tipo) { $("texto").textContent = texto; $("estado").className = "chip " + (tipo || ""); }
+
+async function iniciar() {
+  error("");
+  if (!clave) return error("Falta la clave: abre el enlace desde el código QR de la pizarra.");
+  const sensores = pedirSensores();
+  if (!navigator.mediaDevices?.getUserMedia) return error("Este navegador no deja usar la cámara. En iPhone abre el enlace en Safari (no desde otra app) y con https.");
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment", width: {ideal: 1280}, height: {ideal: 720}}, audio: false});
+  } catch (e) {
+    const n = e && e.name;
+    return error(n === "NotReadableError" || n === "AbortError" ? "La cámara está ocupada por otra app (por ejemplo IP Camera). Ciérrala por completo y vuelve a tocar el botón."
+      : n === "NotAllowedError" || n === "SecurityError" ? "El permiso de la cámara está denegado: en Ajustes > Safari > Cámara elige Preguntar o Permitir, recarga la página y vuelve a tocar el botón."
+      : "No pude abrir la cámara (" + (n || "error") + "). Vuelve a tocar el botón.");
+  }
+  const r = await api("iniciar").catch(() => null);
+  if (!r || !r.ok) { flujo.getTracks().forEach(t => t.stop()); return error(r && r.status === 403 ? "Este enlace ya no es válido: escanea de nuevo el código de la pizarra." : "No hay conexión con el programa del examen."); }
+  await conectar();
+  if (!socket) ultimoError = "sin conexión en tiempo real (se usará el respaldo)";
+  if (await sensores) activarSensores(); else ultimoError = ultimoError || "sin permiso de movimiento: no se contarán pasos";
+  $("video").srcObject = flujo;
+  try { bloqueo = await navigator.wakeLock?.request("screen"); } catch (e) {}
+  mostrar("camara"); estado("Iniciando…"); $("cuenta").textContent = "0";
+  activo = true; bucle();
+}
+
+async function bucle() {
+  const v = $("video"), c = $("lienzo"), x = c.getContext("2d");
+  while (activo) {
+    const t0 = performance.now();
+    if (v.videoWidth) {
+      if (!socket && Date.now() > proximoIntento) { proximoIntento = Date.now() + 5000; await conectar(); }
+      const k = 640 / Math.max(v.videoWidth, v.videoHeight);
+      c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+      x.drawImage(v, 0, 0, c.width, c.height);
+      const foto = await new Promise(ok => c.toBlob(ok, "image/jpeg", .6));
+      try {
+        const d = await enviar(foto); enviados++; diag();
+        if (d.prohibido) { await terminar("Este enlace ya no es válido."); return; }
+        if (d.error) { ultimoError = "el programa rechazó un cuadro"; diag(); await new Promise(ok => setTimeout(ok, 300)); continue; }
+        if (d.activa === false) { await terminar("La ronda se cerró desde la pizarra."); return; }
+        $("cuenta").textContent = d.celulares; pintarCaras(d.caras); pintarPendientes(d.pendientes); pintarTarea(d.tarea);
+        if (d.rostros) { const r = d.rostros; $("rostros").textContent = r.conocidos || r.sin_registrar ? `· ${r.conocidos} reconocidos${r.sin_registrar ? ", " + r.sin_registrar + " sin registrar" : ""}` : r.lejos ? "· rostro muy lejos" : ""; pista = r.lejos && !r.conocidos && !r.sin_registrar; ultimoRostro = r.mayor; }
+        $("pasos").textContent = d.modo === "pasos" ? `${d.pasos} pasos` : "";
+        if (d.nuevo) { $("destello").className = ""; void $("destello").offsetWidth; $("destello").className = "on"; navigator.vibrate?.([120, 60, 120]); estado("Anotado en la pizarra", "rojo"); ultimoNuevo = performance.now(); }
+        else if (pista && performance.now() - ultimoNuevo > 2500) estado("Acércate: el rostro se ve muy chico", "ambar");
+        else if (performance.now() - ultimoNuevo > 2500) d.modo === "pasos" ? estado("Siguiendo tus pasos") : d.seguimiento ? estado("Siguiendo tu recorrido") : estado("Apunta a una zona con detalle", "ambar");
+      } catch (e) { ultimoError = "envío: " + (e && e.message || e); diag(); estado("Sin conexión, reintentando", "ambar"); await new Promise(ok => setTimeout(ok, 1000)); }
+    } else await new Promise(ok => setTimeout(ok, 100));
+    await new Promise(ok => setTimeout(ok, Math.max(0, 160 - (performance.now() - t0))));
+  }
+}
+
+async function terminar(motivo) {
+  activo = false;
+  $("caras").replaceChildren(); $("pend").replaceChildren(); $("tarea").hidden = true; tareaSel = null;
+  apagarSensores();
+  socket?.close(); socket = null;
+  flujo?.getTracks().forEach(t => t.stop()); bloqueo?.release?.();
+  await api("terminar").catch(() => {});
+  $("resumen").textContent = motivo || (`Ronda terminada: ${$("cuenta").textContent} ${$("cuenta").textContent === "1" ? "celular" : "celulares"}`);
+  mostrar("fin");
+}
+$("iniciar").onclick = iniciar;
+$("terminar").onclick = () => terminar();
+$("otra").onclick = () => { mostrar("inicio"); };
+</script>
+</body>
+</html>

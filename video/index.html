@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Veedor · video</title>
+<style>
+@font-face{font-family:"Plus Jakarta Sans";font-weight:800;src:url(/fuentes/plus-jakarta-sans-latin-800-normal.woff2)}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:600;src:url(/fuentes/plus-jakarta-sans-latin-600-normal.woff2)}
+@font-face{font-family:"DM Sans";font-weight:500;src:url(/fuentes/dm-sans-latin-500-normal.woff2)}
+html,body{margin:0;background:#e8f5f0;overflow:hidden}
+#raiz{position:relative;width:1920px;height:1080px;overflow:hidden}
+canvas{position:absolute;inset:0;display:block}
+#riel{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:center;gap:14px;font-family:"Plus Jakarta Sans";font-weight:800}
+.paso{display:flex;align-items:center;gap:12px;background:#fff;color:#06201e;border:4px solid #06201e;border-radius:44px;padding:8px 26px 8px 10px;font-size:31px;box-shadow:5px 5px 0 #06201e;opacity:0;white-space:nowrap}
+.paso b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#06201e;color:#fff;font-size:26px}
+.paso.activo{background:#ffc65c}
+.paso.veedor{background:#12a37f;color:#fff}.paso.veedor b{background:#fff;color:#12a37f}
+#sub{position:absolute;left:0;right:0;bottom:46px;text-align:center;font-family:"Plus Jakarta Sans";font-weight:800;color:#fff;line-height:1.1;padding:0 70px;box-sizing:border-box;font-size:56px}
+#sub span{display:inline-block;transform-origin:50% 100%;background:#06201e;padding:14px 44px 20px;border-radius:44px;box-shadow:7px 7px 0 #e5484d}
+</style></head>
+<body><div id="raiz">
+<canvas id="gl" width="1920" height="1080"></canvas>
+<div id="riel"></div>
+<div id="sub"><span></span></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="/linea.js"></script>
+</body></html>

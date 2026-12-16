@@ -72,6 +72,7 @@ class VOState:
     n_tracked: int = 0
     n_inliers: int = 0
     updated: bool = False
+    parallax_px: float = 0.0  # mediana del desplazamiento de los puntos entre dos cuadros: ~0 si la cámara está quieta
 
 
 class MonocularVO:
@@ -86,6 +87,11 @@ class MonocularVO:
         self._prev_gray: np.ndarray | None = None
         self._prev_pts: np.ndarray | None = None
 
+    def reanclar(self, K: np.ndarray) -> None:
+        """Cambió el tamaño del cuadro (el celular giró): nueva calibración y se vuelve a empezar a seguir puntos."""
+        self.K = K
+        self._prev_gray = self._prev_pts = None
+
     def _detect(self, gray: np.ndarray, exclude_boxes=None) -> np.ndarray:
         mask = None
         if exclude_boxes:
@@ -95,9 +101,9 @@ class MonocularVO:
         pts = cv2.goodFeaturesToTrack(gray, self.max_corners, 0.01, 8, mask=mask)
         return np.empty((0, 1, 2), np.float32) if pts is None else pts
 
-    def _state(self, n_tracked=0, n_inliers=0, updated=False) -> VOState:
+    def _state(self, n_tracked=0, n_inliers=0, updated=False, parallax=0.0) -> VOState:
         yaw = math.degrees(math.atan2(self.R_w[0, 2], self.R_w[2, 2]))
-        return VOState(self.t_w.copy(), yaw, n_tracked, n_inliers, updated)
+        return VOState(self.t_w.copy(), yaw, n_tracked, n_inliers, updated, parallax)
 
     def update(self, gray: np.ndarray, exclude_boxes=None) -> VOState:
         if self._prev_gray is None or self._prev_pts is None or len(self._prev_pts) < 8:
@@ -108,15 +114,16 @@ class MonocularVO:
                                               winSize=(21, 21), maxLevel=3)
         ok = st.ravel() == 1
         p0, p1 = self._prev_pts[ok].reshape(-1, 2), nxt[ok].reshape(-1, 2)
-        state = self._state(n_tracked=len(p1))
+        parallax = float(np.median(np.linalg.norm(p1 - p0, axis=1))) if len(p1) >= 8 else 0.0
+        state = self._state(n_tracked=len(p1), parallax=parallax)
 
-        if len(p1) >= 8 and float(np.median(np.linalg.norm(p1 - p0, axis=1))) >= self.min_parallax_px:
+        if len(p1) >= 8 and parallax >= self.min_parallax_px:
             res = estimate_relative_pose(p0, p1, self.K)
             if res is not None and res[2] >= self.min_inliers:
                 R, t, n_in = res
                 self.R_w, self.t_w = integrate_pose(self.R_w, self.t_w, R, t, self.scale)
                 self.trajectory.append((float(self.t_w[0]), float(self.t_w[2])))
-                state = self._state(len(p1), n_in, True)
+                state = self._state(len(p1), n_in, True, parallax)
 
         if len(p1) < self.min_tracked:
             self._prev_pts = self._detect(gray, exclude_boxes)

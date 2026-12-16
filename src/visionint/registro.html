@@ -38,6 +38,8 @@ form{background:var(--papel);color:var(--tinta);border-radius:32px 32px 0 0;padd
 button,.boton{height:58px;width:100%;border:0;border-radius:18px;background:var(--petroleo);color:#fff;font-weight:700;font-size:17px;cursor:pointer;display:grid;place-items:center;transition:transform .12s,background .2s}
 button:active,.boton:active{transform:scale(.98)}
 button:disabled{background:var(--menta);color:#6f8d88;cursor:default}
+button.claro{background:transparent;color:var(--petroleo);border:2px solid var(--menta)}
+#camara button{margin-top:6px}
 button:focus-visible,.boton:focus-within,.acepto input:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
 
 /* Cámara: fondo claro, la pantalla ayuda a iluminar el rostro */
@@ -98,7 +100,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transfor
     </div>
     <form id="datos">
       <input class="campo" id="codigo" inputmode="numeric" pattern="[0-9]*" placeholder="Código de matrícula (6 números)" aria-label="Código de matrícula" maxlength="6" autocomplete="off" enterkeyhint="go">
-      <label class="acepto"><input id="acepto" type="checkbox"><span>Acepto que usen mi rostro solo en esta demostración. Se borra al terminar el curso.</span></label>
+      <label class="acepto"><input id="acepto" type="checkbox"><span>Acepto que usen mi rostro solo en esta demostración. <b>No se guarda tu foto</b>: solo una huella numérica de tu cara, que se borra al terminar el curso.</span></label>
+      <p class="error" id="error-inicio" role="alert"></p>
       <button id="abrir" disabled>Abrir cámara</button>
     </form>
   </section>
@@ -112,6 +115,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transfor
       <svg class="anillo" id="anillo" viewBox="0 0 300 400" aria-hidden="true"></svg>
     </div>
     <p class="error" id="error-camara" role="alert"></p>
+  <button id="reintentar" hidden>Intentar de nuevo</button>
+  <button id="cambiar" class="claro" hidden>Corregir mi código</button>
   </section>
 
   <section class="pantalla" id="sin-camara" hidden>
@@ -138,7 +143,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transfor
 <script>
 const $ = id => document.getElementById(id);
 const TICS = 72;
-let flujo = null, fotos = [];
+let flujo = null, fotos = [], detenido = false, inicioCaptura = 0;
 
 const anillo = [];
 for (let i = 0; i < TICS; i++) {
@@ -149,20 +154,21 @@ for (let i = 0; i < TICS; i++) {
   l.style.transitionDelay = i * 5 + "ms";
   $("anillo").appendChild(l); anillo.push(l);
 }
-const llenar = si => anillo.forEach(l => l.classList.toggle("hecho", si));
+const llenar = parte => anillo.forEach((l, i) => l.classList.toggle("hecho", i < Math.round((parte === true ? 1 : parte || 0) * TICS)));  // parte: 0..1 (o true/false)
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 
 const mostrar = id => ["inicio", "camara", "sin-camara", "listo"].forEach(s => $(s).hidden = s !== id);
 const revisar = () => $("abrir").disabled = !($("codigo").value.length === 6 && $("acepto").checked);
-$("codigo").oninput = () => { $("codigo").value = $("codigo").value.replace(/\D/g, ""); revisar(); };
+$("codigo").oninput = () => { $("codigo").value = $("codigo").value.replace(/\D/g, ""); $("error-inicio").textContent = ""; revisar(); };
 $("acepto").onchange = revisar;
 
 async function enviar(ruta, cuerpo) {
-  const r = await fetch(ruta, {method: "POST",
-    headers: {"Content-Type": "application/json", "ngrok-skip-browser-warning": "1"},
-    body: JSON.stringify(cuerpo)});
+  let r;
+  try {
+    r = await fetch(ruta, {method: "POST", headers: {"Content-Type": "application/json", "ngrok-skip-browser-warning": "1"}, body: JSON.stringify(cuerpo)});
+  } catch (e) { const x = new Error("Sin conexión con el programa del examen. Revisa tu internet."); x.status = 0; throw x; }
   const datos = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(typeof datos.detail === "string" ? datos.detail : "No se pudo enviar");
+  if (!r.ok) { const x = new Error(typeof datos.detail === "string" ? datos.detail : "No se pudo enviar"); x.status = r.status; throw x; }
   return datos;
 }
 
@@ -176,51 +182,89 @@ function recortar(origen, ancho, alto) {
   return lienzo.toDataURL("image/jpeg", 0.85);
 }
 
+function soltarCamara() { if (flujo) flujo.getTracks().forEach(t => t.stop()); flujo = null; }
+
 async function registrar() {
   const datos = await enviar("api/registrar", {codigo: $("codigo").value, acepto: $("acepto").checked, fotos});
-  if (flujo) flujo.getTracks().forEach(t => t.stop());
-  flujo = null;
+  soltarCamara();
   $("retrato").src = fotos[0];           // solo en este celular; el servidor no guarda fotos
   $("quien").textContent = datos.codigo;
   $("cuando").textContent = "Inscrito a las " + new Date().toLocaleTimeString("es-PE", {hour: "2-digit", minute: "2-digit"});
   mostrar("listo");
 }
 
-/* Una sola mirada: con la primera imagen buena se toman dos más y se envían juntas. */
+/* Pantalla de salida cuando ya no tiene sentido seguir intentando solo: se suelta la cámara y se ofrece un botón. */
+function detener(titulo, ayuda, error, boton) {
+  detenido = true; soltarCamara(); llenar(false); $("visor").hidden = true;  // sin cámara el óvalo vacío sobra
+  $("guia").textContent = titulo; $("ayuda").textContent = ayuda; $("ayuda").classList.remove("ojo");
+  $("error-camara").textContent = error || "";
+  $("reintentar").hidden = boton !== "reintentar"; $("cambiar").hidden = boton !== "cambiar";
+}
+
+/* Tres perspectivas: de frente y a cada lado. Con ellas el sistema distingue mejor a dos personas parecidas (y reconoce desde un ángulo).
+   En cada fase, con la primera imagen buena se toman varias seguidas y se pasa a la siguiente. Si no logras girar, se sigue solo con la de frente. */
+const FASES = [
+  {texto: "Mira a la cámara", ayuda: "Pon tu cara dentro del óvalo", tomas: 5, pose: "frente"},
+  {texto: "Gira un poco la cabeza", ayuda: "Hacia el lado que prefieras, sin dejar de mirar la cámara", tomas: 3, pose: "lado"},
+  {texto: "Ahora hacia el otro lado", ayuda: "Despacio, sin dejar de mirar la cámara", tomas: 3, pose: "lado"},
+];
+const GIRO_MIN = 0.12, ESPERA_LADO = 15;  // s para cada giro antes de seguir solo con lo que hay
+let fase = 0, signo = 0, inicioFase = 0;
+
+async function guardar() {
+  $("guia").textContent = "Guardando…"; $("ayuda").textContent = "";
+  return await registrar();
+}
+
 async function capturar() {
-  if (!flujo) return;
-  const video = $("video");
+  if (!flujo || detenido) return;
+  const ahora = Date.now(), transcurrido = (ahora - inicioCaptura) / 1000;
+  if (fase === 0 && transcurrido > 30) return detener("No logro verte bien", "Busca luz de frente y quítate gorra o lentes oscuros.", "", "reintentar");
+  if (fase > 0 && (ahora - inicioFase) / 1000 > ESPERA_LADO) {  // no logró girar: se sigue con lo que ya hay
+    fase = FASES.length; return await guardar();
+  }
+  const f = FASES[fase], video = $("video");
   const tomar = () => recortar(video, video.videoWidth, video.videoHeight);
-  let espera = 250;
+  let espera = (fase ? ahora - inicioFase : ahora - inicioCaptura) < 12000 ? 250 : 700;
   try {
     if (video.videoWidth) {
       const foto = tomar();
-      const r = await enviar("api/validar", {foto});
-      $("visor").classList.toggle("bien", r.ok);
-      $("ayuda").classList.toggle("ojo", !r.ok);
-      $("ayuda").textContent = r.ok ? "Listo" : r.ayuda;
+      const r = await enviar("api/validar", {foto, pose: f.pose});
+      let ok = r.ok, ayuda = r.ok ? "Listo" : r.ayuda;
+      if (ok && f.pose === "lado") {
+        if (Math.abs(r.giro) < GIRO_MIN) { ok = false; ayuda = "Gira un poco más"; }
+        else if (fase === 2 && Math.sign(r.giro) === signo) { ok = false; ayuda = "Hacia el otro lado"; }
+      }
+      $("visor").classList.toggle("bien", ok);
+      $("ayuda").classList.toggle("ojo", !ok);
+      $("ayuda").textContent = ayuda;
       $("error-camara").textContent = "";
-      if (r.ok) {
-        llenar(true);
+      if (ok) {
+        if (fase === 1) signo = Math.sign(r.giro);
         if (navigator.vibrate) navigator.vibrate(40);
-        fotos = [foto];
-        for (let i = 0; i < 2; i++) { await pausa(150); fotos.push(tomar()); }
-        $("guia").textContent = "Guardando…";
-        return await registrar();
+        if (fase === 0) fotos = [];
+        fotos.push(foto);
+        for (let i = 1; i < f.tomas; i++) { await pausa(200); fotos.push(tomar()); }
+        fase++; llenar(fase / FASES.length);
+        if (fase === FASES.length) return await guardar();
+        inicioFase = Date.now();
+        $("guia").textContent = FASES[fase].texto; $("ayuda").textContent = FASES[fase].ayuda; $("ayuda").classList.remove("ojo");
+        espera = 600;
       }
     }
   } catch (e) {
-    llenar(false);
-    $("guia").textContent = "Mira a la cámara";
+    if (e.status === 409) { llenar(false); return detener("No pude inscribirte", "", e.message, "cambiar"); }  // código ya usado o rostro ya inscrito: reintentar no ayuda
+    $("guia").textContent = FASES[fase].texto;
     $("error-camara").textContent = e.message;
     espera = 1500;
   }
   setTimeout(capturar, espera);
 }
 
-$("datos").onsubmit = async e => {
-  e.preventDefault();
-  if ($("abrir").disabled) return;
+async function abrirCamara() {
+  detenido = false; inicioCaptura = Date.now(); fase = 0; signo = 0; fotos = []; $("visor").hidden = false;
+  $("reintentar").hidden = $("cambiar").hidden = true; $("error-camara").textContent = "";
+  $("guia").textContent = "Mira a la cámara"; $("ayuda").textContent = "Pon tu cara dentro del óvalo"; llenar(false);
   try {
     flujo = await navigator.mediaDevices.getUserMedia({video: {facingMode: "user", width: {ideal: 960}}, audio: false});
     mostrar("camara");
@@ -230,7 +274,11 @@ $("datos").onsubmit = async e => {
   } catch (err) {
     mostrar("sin-camara");
   }
-};
+}
+
+$("datos").onsubmit = e => { e.preventDefault(); if (!$("abrir").disabled) abrirCamara(); };
+$("reintentar").onclick = abrirCamara;
+$("cambiar").onclick = () => { mostrar("inicio"); $("codigo").focus(); $("codigo").select(); };
 
 $("archivo").onchange = async e => {
   const archivo = e.target.files[0];
@@ -242,6 +290,7 @@ $("archivo").onchange = async e => {
     await registrar();
   } catch (err) {
     $("error-foto").textContent = err.message;
+    if (err.status === 409) { mostrar("inicio"); $("error-inicio").textContent = err.message; $("codigo").focus(); }
   }
   e.target.value = "";
 };

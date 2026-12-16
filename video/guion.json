@@ -1,0 +1,46 @@
+{
+  "frases": [
+    {
+      "id": "a1",
+      "escena": "problema",
+      "texto": "Miles de postulantes. Aun así, hay suplantadores y celulares ocultos.",
+      "pausa_despues": 0.3
+    },
+    {
+      "id": "b1",
+      "escena": "puerta",
+      "texto": "En la puerta: documento, foto, detector de metales, sin celular. Una sola vez.",
+      "pausa_despues": 0.3
+    },
+    {
+      "id": "b2",
+      "escena": "adentro",
+      "texto": "Adentro, alguien puede colar un celular, o hacerse pasar por otro.",
+      "pausa_despues": 0.3
+    },
+    {
+      "id": "b3",
+      "escena": "pasada",
+      "texto": "¿Revisar asiento por asiento? Sería eterno.",
+      "pausa_despues": 0.3
+    },
+    {
+      "id": "c1",
+      "escena": "veedor",
+      "texto": "Veedor lo hace por ti: cámaras en el techo comparan cada rostro con su foto de inscripción",
+      "pausa_despues": 0.3
+    },
+    {
+      "id": "c2",
+      "escena": "veedor",
+      "texto": "y marcan los celulares, todo el examen.",
+      "pausa_despues": 0.3
+    },
+    {
+      "id": "c3",
+      "escena": "veedor",
+      "texto": "Veedor: cada examen, bajo control.",
+      "pausa_despues": 0.0
+    }
+  ]
+}

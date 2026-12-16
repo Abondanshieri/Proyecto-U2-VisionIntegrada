@@ -36,7 +36,7 @@ async function contar() {
     document.getElementById("total").textContent = total;
     document.getElementById("palabra").textContent = total === 1 ? "inscrito" : "inscritos";
   } catch (e) {}
-  setTimeout(contar, 3000);
+  setTimeout(contar, 10000);  // el plan gratis de ngrok cuenta cada petición
 }
 contar();
 </script>

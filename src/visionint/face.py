@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 UNKNOWN = "desconocido"
@@ -55,6 +56,27 @@ class Gallery:
         i = int(np.argmax(sims))
         score = float(sims[i])
         return (self.names[i] if score >= threshold else None), score
+
+    def puntajes(self, emb: np.ndarray, top: int = 3) -> dict[str, float]:
+        """Parecido con cada persona: media de sus `top` mejores vectores. Con el máximo de 15 vectores por persona bastaba un golpe de
+        suerte; así hace falta que se parezca a varias de sus tomas."""
+        sims = np.stack(self.embs) @ _unit(emb)
+        nombres = np.array(self.names)
+        return {n: float(np.sort(sims[nombres == n])[::-1][:top].mean()) for n in dict.fromkeys(self.names)}
+
+    def match_robusto(self, emb: np.ndarray, umbral: float, margen: float = 0.06, top: int = 3) -> tuple[str | None, float, bool]:
+        """(código | None, puntaje, dudoso). Si se parece a dos personas casi igual (menos de `margen` de diferencia) NO se decide:
+        mejor no asignar un código que asignar el de otra persona."""
+        if not self.embs:
+            return None, 0.0, False
+        orden = sorted(self.puntajes(emb, top).items(), key=lambda kv: -kv[1])
+        mejor, s1 = orden[0]
+        s2 = orden[1][1] if len(orden) > 1 else -1.0
+        if s1 < umbral:
+            return None, s1, False
+        if s1 - s2 < margen:
+            return None, s1, True
+        return mejor, s1, False
 
     def save(self, path: Path) -> None:
         path = Path(path)
@@ -154,6 +176,26 @@ def plantillas(motor, img: np.ndarray, fila: np.ndarray) -> list[np.ndarray]:
     return vectores
 
 
+NITIDEZ_BUENA = 30.0  # varianza del Laplaciano de la cara a 96x96 que se considera una toma nítida
+NITIDEZ_MIN = 7.0     # por debajo, la toma es tan borrosa que no sirve para acusar a nadie
+
+
+def nitidez_cara(frame_bgr: np.ndarray, fila: np.ndarray) -> float:
+    """Qué tan nítida salió la cara en esta toma (varianza del Laplaciano de su recorte a 96x96)."""
+    import cv2
+    x, y, w, h = (int(v) for v in fila[:4])
+    recorte = frame_bgr[max(y, 0):max(y, 0) + h, max(x, 0):max(x, 0) + w]
+    if recorte.size == 0:
+        return 0.0
+    gris = cv2.cvtColor(cv2.resize(recorte, (96, 96), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+    return float(cv2.Laplacian(gris, cv2.CV_64F).var())
+
+
+def calidad_toma(nitidez: float) -> float:
+    """0,1 (casi inservible) a 1 (nítida): el peso de esta toma al promediar."""
+    return float(min(max((nitidez - 4.0) / (NITIDEZ_BUENA - 4.0), 0.1), 1.0))
+
+
 class FaceEngine:
     """Envoltura de cv2.FaceDetectorYN + cv2.FaceRecognizerSF."""
 
@@ -163,11 +205,37 @@ class FaceEngine:
         self._det = cv2.FaceDetectorYN.create(str(detector_path), "", (320, 320), score, 0.3, 5000)
         self._rec = cv2.FaceRecognizerSF.create(str(recognizer_path), "")
 
-    def detect(self, frame_bgr: np.ndarray) -> np.ndarray:
+    def detect(self, frame_bgr: np.ndarray, ancho_max: int = 0) -> np.ndarray:
+        """Filas de YuNet: x, y, w, h, 5 puntos (x, y), puntaje. Con ancho_max se busca sobre una copia reducida (a 4K el detector tarda
+        segundos) y las coordenadas se devuelven en la imagen original, para reconocer con todos sus píxeles."""
         h, w = frame_bgr.shape[:2]
-        self._det.setInputSize((w, h))
-        _, faces = self._det.detect(frame_bgr)
-        return np.empty((0, 15), np.float32) if faces is None else faces
+        k = ancho_max / w if ancho_max and w > ancho_max else 1.0
+        img = cv2.resize(frame_bgr, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else frame_bgr
+        self._det.setInputSize((img.shape[1], img.shape[0]))
+        _, faces = self._det.detect(img)
+        if faces is None:
+            return np.empty((0, 15), np.float32)
+        if k < 1:
+            faces = faces.copy()
+            faces[:, :14] /= k  # la columna 14 es el puntaje y no se escala
+        return faces
+
+    def embed_vivo(self, frame_bgr: np.ndarray, face_row: np.ndarray, ancho_chico: float = 56.0) -> np.ndarray:
+        """Como embed, pero a una cara chica se le amplía el recorte x2 con Lanczos antes de alinearla (+0,02 de parecido medido a 32 px).
+        Solo para reconocer en vivo: las plantillas del registro se siguen haciendo con embed."""
+        if float(face_row[2]) >= ancho_chico:
+            return self.embed(frame_bgr, face_row)
+        import cv2
+        alto, ancho = frame_bgr.shape[:2]
+        m = float(face_row[2])
+        x0, y0 = int(max(face_row[0] - m, 0)), int(max(face_row[1] - m, 0))
+        x1, y1 = int(min(face_row[0] + face_row[2] + m, ancho)), int(min(face_row[1] + face_row[3] + m, alto))
+        grande = cv2.resize(frame_bgr[y0:y1, x0:x1], None, fx=2, fy=2, interpolation=cv2.INTER_LANCZOS4)
+        fila = np.array(face_row, np.float32)
+        fila[[0, 4, 6, 8, 10, 12]] -= x0
+        fila[[1, 5, 7, 9, 11, 13]] -= y0
+        fila[:14] *= 2
+        return self.embed(grande, fila)
 
     def embed(self, frame_bgr: np.ndarray, face_row: np.ndarray) -> np.ndarray:
         aligned = self._rec.alignCrop(frame_bgr, face_row)

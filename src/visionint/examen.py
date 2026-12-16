@@ -10,11 +10,56 @@ from collections import Counter, deque
 from dataclasses import dataclass, field
 from typing import Callable
 
+from .memoria import MemoriaRostro
+
+# alertas sobre QUIÉN está en un asiento: la ronda las puede verificar de cerca (comparando el rostro con el titular que se fijó al iniciar)
+VERIFICABLES = {"Cambio de sitio", "Otra persona en este sitio", "Persona no registrada", "Llegó después del inicio",
+                "Mira a los lados con frecuencia", "Se mueve mucho"}
+MANUALES = {"Mira a los lados con frecuencia", "Se mueve mucho"}  # conducta: el vigilante la revisa de cerca y decide él (no se compara un rostro)
+DISPOSITIVOS = ("Celular", "Laptop", "Audífonos", "Tableta")  # aparatos que se buscan en la mesa y las manos
+# señal de conducta (no es una acusación: es una razón para que quien recorre vaya a mirar). Umbrales conservadores.
+VENTANA_CONDUCTA = 60.0   # s que se miran hacia atrás
+GIRO_LADO = 0.30          # cuánto hay que girar la cabeza para contar como «mira a un lado» (0,5 = la nariz sobre un ojo)
+GIRO_FRENTE = 0.15        # y cuánto volver al frente para poder contar otro giro
+GIROS_ALERTA = 8          # giros a los lados en la ventana para avisar
+MOVER_ALERTA = 0.6        # anchos de cara por segundo, sostenido: se mueve mucho (un rostro quieto, con el ruido del detector, anda en ~0,1)
+REPOSO_CONDUCTA = 120.0   # s antes de volver a avisar lo mismo del mismo sitio
+DUDOSO = "?"       # lo devuelve `identificar` cuando el rostro se parece a dos inscritos casi igual: ni se asigna ni se acusa
 MIN_ROSTRO = 50      # px: por debajo no se acusa a nadie (en simulación reconoce desde 32 px; ajustar en el aula)
 REVERIFICAR = 1.5    # s sin volver a identificar a quien ya está confirmado (ahorra CPU)
 SIN_ROSTRO = 20.0    # s sin ver la cara antes de marcar ámbar (escribir con la cabeza baja es normal)
 OLVIDO = 3.0         # s: antes de iniciar, un lugar vacío desaparece
 DUDA = 4.0           # s sin coincidir antes de decir "no registrada" (girar la cabeza no basta)
+
+
+def giro(fila) -> float:
+    """Cuánto está girada la cabeza: posición de la nariz respecto al centro de los ojos, en anchos entre ojos. Su signo dice el lado."""
+    ojo_a, ojo_b = sorted((float(fila[4]), float(fila[6])))
+    return 0.0 if ojo_b - ojo_a < 1 else (float(fila[8]) - (ojo_a + ojo_b) / 2) / (ojo_b - ojo_a)
+
+
+def contar_giros(muestras: list[tuple]) -> int:
+    """Giros sostenidos a un lado (de frente -> de lado -> de frente). muestras: (t, giro, ...) en orden; hace falta 2 muestras seguidas de lado."""
+    eventos, lado, seguidas = 0, False, 0
+    for m in muestras:
+        g = abs(m[1])
+        if g >= GIRO_LADO:
+            seguidas += 1
+            if seguidas >= 2 and not lado:
+                eventos, lado = eventos + 1, True
+        else:
+            seguidas = 0
+            if g <= GIRO_FRENTE:
+                lado = False
+    return eventos
+
+
+def velocidad_movimiento(muestras: list[tuple]) -> float:
+    """Cuánto se mueve el rostro, en anchos de cara por segundo. muestras: (t, giro, cx, cy, ancho)."""
+    if len(muestras) < 2 or muestras[-1][0] - muestras[0][0] <= 0:
+        return 0.0
+    recorrido = sum(((b[2] - a[2]) ** 2 + (b[3] - a[3]) ** 2) ** 0.5 / max(b[4], 1.0) for a, b in zip(muestras, muestras[1:]))
+    return recorrido / (muestras[-1][0] - muestras[0][0])
 
 
 def de_frente(fila) -> bool:
@@ -30,8 +75,9 @@ def de_frente(fila) -> bool:
 @dataclass
 class Cara:
     caja: tuple[float, float, float, float]  # x, y, ancho, alto
-    identificar: Callable[[deque], tuple[str | None, float]]  # (código, parecido); solo si hace falta (es lo caro)
+    identificar: Callable[[MemoriaRostro], tuple[str | None, float]]  # (código, parecido); solo si hace falta (es lo caro)
     frontal: bool = True
+    giro: float | None = None  # hacia dónde mira (ver giro()); None si no se midió
 
 
 @dataclass
@@ -46,7 +92,10 @@ class Lugar:
     motivo: str | None = None
     duda_desde: float | None = None
     puntaje: float = 0.0
-    memoria: deque = field(default_factory=lambda: deque(maxlen=5))  # miradas recientes, para promediar
+    muestras: deque = field(default_factory=lambda: deque(maxlen=900))  # (t, giro, cx, cy, ancho): para la señal de conducta
+    senal: str | None = None  # conducta que se está avisando en este sitio (ámbar, no rojo)
+    senal_hasta: float = 0.0
+    memoria: MemoriaRostro = field(default_factory=MemoriaRostro)  # las mejores miradas recientes, para promediar
 
     @property
     def centro(self):
@@ -70,6 +119,10 @@ class Alerta:
     codigo: str | None
     motivo: str
     caja: tuple[float, float, float, float] | None = None
+    origen: str = "fija"  # "fija": cámara de la pizarra; "ronda": celular del vigilante (otra imagen y otras coordenadas)
+    esperado: str | None = None  # quién debía estar en ese asiento (el titular fijado al iniciar)
+    verificacion: str | None = None  # None: no se verifica; "pendiente" | "descartada" (falsa alarma) | "confirmada"
+    nota: str = ""  # el resultado de la verificación, en palabras
 
 
 class Examen:
@@ -81,7 +134,7 @@ class Examen:
         self.candado = threading.RLock()
         self._siguiente = 1
         self._activas: set[tuple] = set()
-        self._telefonos: dict[int | None, list[float]] = {}
+        self._telefonos: dict[tuple[str, int | None], list[float]] = {}  # (aparato, sitio) -> cuándo se vio
 
     # --- control ---
     def iniciar(self, t: float) -> None:
@@ -93,6 +146,7 @@ class Examen:
             for l in self.lugares:
                 l.titular, l.tarde, l.motivo = l.identidad(), False, None
                 l.visto = t
+                l.muestras.clear(); l.senal = None
 
     def terminar(self) -> None:
         with self.candado:
@@ -112,11 +166,18 @@ class Examen:
                 else:
                     libres.remove(l)
                 l.caja, l.visto = c.caja, t
+                if c.giro is not None and c.caja[2] >= MIN_ROSTRO:
+                    l.muestras.append((t, c.giro, c.caja[0] + c.caja[2] / 2, c.caja[1] + c.caja[3] / 2, c.caja[2]))
+                    if self.inicio is not None:
+                        self._vigilar_conducta(t, l)
                 confirmado = l.identidad()
                 if confirmado and l.votos[-1] == confirmado and t - l.verificado < REVERIFICAR:
                     continue
                 codigo, puntaje = c.identificar(l.memoria)
                 l.verificado = t
+                if codigo == DUDOSO:
+                    self._evaluar(t, l)  # sin voto: no se le asigna un código a la ligera ni se le acusa de no estar inscrito
+                    continue
                 if codigo is not None:
                     l.votos.append(codigo)
                     l.puntaje = puntaje
@@ -130,6 +191,10 @@ class Examen:
 
     def celulares(self, t: float, cajas: list[tuple[float, float, float, float]]) -> None:
         """cajas en formato x1, y1, x2, y2."""
+        self.aparatos(t, "Celular", cajas)
+
+    def aparatos(self, t: float, nombre: str, cajas: list[tuple[float, float, float, float]], ventana: float = 3.0) -> None:
+        """Un aparato (Celular, Laptop, Audífonos...) visto cerca de alguien; se avisa al verlo dos veces dentro de `ventana` s. cajas: x1, y1, x2, y2."""
         with self.candado:
             if self.inicio is None:
                 return
@@ -140,11 +205,23 @@ class Examen:
                          and -l.caja[3] < cy - l.centro[1] < 6 * l.caja[3]]
                 l = min(cerca, key=lambda l: abs(l.centro[0] - cx) / l.caja[2] + abs(cy - l.centro[1]) / l.caja[3],
                         default=None)
-                clave = l.n if l else None
-                vistas = [v for v in self._telefonos.get(clave, []) if t - v <= 3.0] + [t]
+                clave = (nombre, l.n if l else None)
+                vistas = [v for v in self._telefonos.get(clave, []) if t - v <= ventana] + [t]
                 self._telefonos[clave] = vistas
                 if len(vistas) >= 2:
-                    self._alertar(t, l, "Celular", (x1, y1, x2 - x1, y2 - y1), reposo=30.0)
+                    self._alertar(t, l, nombre, (x1, y1, x2 - x1, y2 - y1), reposo=30.0)
+
+    def _vigilar_conducta(self, t: float, l: Lugar) -> None:
+        """Muchos giros a los lados o mucho movimiento: una señal ámbar para que la ronda vaya a mirar, nunca una acusación."""
+        m = [x for x in l.muestras if t - x[0] <= VENTANA_CONDUCTA]
+        if contar_giros(m) >= GIROS_ALERTA:
+            motivo = "Mira a los lados con frecuencia"
+        elif len(m) >= 30 and velocidad_movimiento([x for x in m if t - x[0] <= 15.0]) >= MOVER_ALERTA:
+            motivo = "Se mueve mucho"
+        else:
+            return
+        if self._alertar(t, l, motivo, l.caja, reposo=REPOSO_CONDUCTA) is not None:
+            l.senal, l.senal_hasta = motivo, t + REPOSO_CONDUCTA
 
     # --- reglas ---
     def _cercano(self, caja, libres):
@@ -187,16 +264,52 @@ class Examen:
         return t - l.visto <= 1.0 and any(o is not l and t - o.visto <= 1.0 and o.identidad() == quien and o.puntaje > l.puntaje
                    for o in self.lugares)
 
-    def _alertar(self, t, l, motivo, caja, reposo: float | None = None) -> None:
-        quien = (l.identidad() or l.titular) if l else None
+    def _alertar(self, t, l, motivo, caja, reposo: float | None = None, codigo: str | None = None,
+                 extra=None, origen: str = "fija") -> Alerta | None:
+        quien = ((l.identidad() or l.titular) if l else None) or codigo
         clave = (l.n if l else None, motivo, quien)
         if reposo:
             clave += (int((t - self.inicio) // reposo),)
+        if extra is not None:
+            clave += (extra,)
         if clave in self._activas:
-            return
+            return None
         self._activas.add(clave)
-        self.alertas.append(Alerta(len(self.alertas) + 1, time.strftime("%H:%M:%S"),
-                                   l.n if l else None, quien, motivo, caja))
+        alerta = Alerta(len(self.alertas) + 1, time.strftime("%H:%M:%S"), l.n if l else None, quien, motivo,
+                        caja, origen)
+        if motivo in VERIFICABLES and origen == "fija":
+            alerta.verificacion, alerta.esperado = "pendiente", (l.titular if l else None)
+        self.alertas.append(alerta)
+        return alerta
+
+    # --- verificación por la ronda ---
+    def pendientes(self) -> list[Alerta]:
+        with self.candado:
+            return [a for a in self.alertas if a.verificacion == "pendiente"]
+
+    def resolver(self, n: int, estado: str, nota: str) -> Alerta | None:
+        """estado: \"descartada\" (era quien debía: falsa alarma) o \"confirmada\" (otra persona o no inscrita)."""
+        with self.candado:
+            a = next((x for x in self.alertas if x.n == n and x.verificacion == "pendiente"), None)
+            if a is not None:
+                a.verificacion, a.nota = estado, nota
+            return a
+
+    def avisar_ronda(self, t: float, codigo: str | None, caja, extra=None) -> Alerta | None:
+        """Celular visto de cerca por quien recorre el salón; si se reconoció a su dueño, se une a su sitio."""
+        with self.candado:
+            if self.inicio is None:
+                return None
+            l = next((o for o in self.lugares if codigo and codigo in (o.identidad(), o.titular)), None)
+            return self._alertar(t, l, "Celular visto en la ronda", caja, reposo=30.0, codigo=codigo,
+                                 extra=extra, origen="ronda")
+
+    def avisar_ronda_persona(self, t: float, caja, extra=None) -> Alerta | None:
+        """Un rostro que no coincide con nadie inscrito, visto de cerca por quien recorre el salón."""
+        with self.candado:
+            if self.inicio is None:
+                return None
+            return self._alertar(t, None, "Persona no registrada (ronda)", caja, reposo=30.0, extra=extra, origen="ronda")
 
     # --- salida ---
     def estado(self, t: float) -> dict:
@@ -204,12 +317,14 @@ class Examen:
             lugares = []
             for l in self.lugares:
                 quien = l.identidad()
-                celular = self.inicio is not None and any(
-                    t - v <= 4.0 for v in self._telefonos.get(l.n, [])[-1:]) and len(self._telefonos.get(l.n, [])) >= 2
-                if celular:
-                    color, motivo = "rojo", "Celular"
+                aparato = next((nom for nom in DISPOSITIVOS if self.inicio is not None and len(self._telefonos.get((nom, l.n), [])) >= 2
+                                and t - self._telefonos[(nom, l.n)][-1] <= 4.0), None)
+                if aparato:
+                    color, motivo = "rojo", aparato
                 elif l.motivo:
                     color, motivo = "rojo", l.motivo
+                elif l.senal and t <= l.senal_hasta:
+                    color, motivo = "ambar", l.senal
                 elif self.inicio is not None and t - l.visto > SIN_ROSTRO:
                     color, motivo = "ambar", "No se ve su rostro"
                 elif quien and t - l.visto > OLVIDO and any(
@@ -229,6 +344,7 @@ class Examen:
                 "segundos": int(t - self.inicio) if self.inicio is not None else 0,
                 "lugares": sorted(lugares, key=lambda d: d["caja"][0]),
                 "ausentes": sorted(self.inscritos() - presentes),
-                "alertas": [{"n": a.n, "hora": a.hora, "codigo": a.codigo, "motivo": a.motivo}
+                "alertas": [{"n": a.n, "hora": a.hora, "codigo": a.codigo, "motivo": a.motivo, "esperado": a.esperado,
+                             "verificacion": a.verificacion, "nota": a.nota, "caja": a.caja, "origen": a.origen}
                             for a in reversed(self.alertas)],
             }
